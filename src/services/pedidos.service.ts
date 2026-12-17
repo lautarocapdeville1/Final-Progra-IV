@@ -3,7 +3,7 @@ import { calcularPrecio } from '../catalogo';
 import * as catalogo from './catalogo.service';
 import { ErrorDeNegocio } from './errores';
 import * as mesas from './mesas.service';
-import type { Pedido, PedidoConItems, PedidoItem, Producto } from '../tipos';
+import type { EstadoPedido, Pedido, PedidoConItems, PedidoItem, Producto } from '../tipos';
 
 /** Un renglón del pedido, tal como llega en el cuerpo de la petición. */
 export interface ItemPedido {
@@ -230,4 +230,77 @@ export async function itemsDe(pedidoId: number): Promise<PedidoItem[]> {
 export async function obtener(id: number): Promise<Pedido | null> {
   const { rows } = await db.query<Pedido>('SELECT * FROM pedidos WHERE id = $1', [id]);
   return rows[0] ?? null;
+}
+
+/* ----------------------------------------------------------------------------
+ * Estados (F6)
+ * -------------------------------------------------------------------------- */
+
+/**
+ * Transiciones permitidas:
+ *   PENDIENTE → EN_PREPARACION → LISTO → ENTREGADO
+ *   PENDIENTE → CANCELADO
+ * ENTREGADO y CANCELADO son finales.
+ */
+const TRANSICIONES: Record<EstadoPedido, readonly EstadoPedido[]> = {
+  abierto: ['preparando', 'cancelado'],
+  preparando: ['listo'],
+  listo: ['entregado'],
+  entregado: [],
+  cancelado: [],
+};
+
+/** Nombre de cada estado tal como lo ve el cliente de la API (enum de GraphQL). */
+const ETIQUETAS: Record<EstadoPedido, string> = {
+  abierto: 'PENDIENTE',
+  preparando: 'EN_PREPARACION',
+  listo: 'LISTO',
+  entregado: 'ENTREGADO',
+  cancelado: 'CANCELADO',
+};
+
+export function transicionValida(desde: EstadoPedido, hasta: EstadoPedido): boolean {
+  return TRANSICIONES[desde].includes(hasta);
+}
+
+/** Lista pedidos con filtros opcionales, del más viejo al más nuevo (orden de cola). */
+export async function listarPedidos(filtros: { mesaId?: number | null; estado?: EstadoPedido | null }): Promise<Pedido[]> {
+  const condiciones: string[] = [];
+  const valores: unknown[] = [];
+
+  if (filtros.mesaId != null) {
+    valores.push(filtros.mesaId);
+    condiciones.push(`mesa_id = $${valores.length}`);
+  }
+  if (filtros.estado != null) {
+    valores.push(filtros.estado);
+    condiciones.push(`estado = $${valores.length}`);
+  }
+
+  const donde = condiciones.length > 0 ? ` WHERE ${condiciones.join(' AND ')}` : '';
+  const { rows } = await db.query<Pedido>(`SELECT * FROM pedidos${donde} ORDER BY creado_en, id`, valores);
+  return rows;
+}
+
+/**
+ * Cambia el estado de un pedido si la transición es válida.
+ * El UPDATE exige que el estado no haya cambiado desde que se leyó: si dos
+ * personas avanzan el mismo pedido a la vez, sólo una lo logra.
+ */
+export async function cambiarEstadoPedido(id: number, estado: EstadoPedido): Promise<Pedido> {
+  const pedido = await obtener(id);
+  if (!pedido) throw new ErrorDeNegocio('no-encontrado', 'El pedido no existe.');
+
+  const rechazo = new ErrorDeNegocio(
+    'entrada',
+    `No se puede pasar un pedido de ${ETIQUETAS[pedido.estado]} a ${ETIQUETAS[estado]}.`
+  );
+  if (!transicionValida(pedido.estado, estado)) throw rechazo;
+
+  const { rows } = await db.query<Pedido>(
+    'UPDATE pedidos SET estado = $1 WHERE id = $2 AND estado = $3 RETURNING *',
+    [estado, id, pedido.estado]
+  );
+  if (!rows[0]) throw rechazo;
+  return rows[0];
 }

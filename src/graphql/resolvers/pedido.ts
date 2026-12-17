@@ -1,13 +1,14 @@
 import * as catalogo from '../../services/catalogo.service';
 import * as mesas from '../../services/mesas.service';
 import * as pedidos from '../../services/pedidos.service';
+import { PERSONAL, exigirRol } from '../autorizacion';
 import { deNegocio, noEncontrado } from '../errores';
 import type { Resolvers } from '../generated/tipos';
 import { esquemaNuevoPedido, idEntero, validar } from '../validacion';
 
 /**
- * F4 · crearPedido, F5 · pedido(id) público, y los resolvers de Pedido e
- * ItemPedido.
+ * F4 · crearPedido, F5 · pedido(id) público, F6 · cola de la barra, y los
+ * resolvers de Pedido e ItemPedido.
  *
  * El total y los subtotales los calcula el servidor (pedidos.service con
  * calcularPrecio); acá sólo se convierten los NUMERIC de la base a enteros.
@@ -29,12 +30,26 @@ export const resolversPedido: Resolvers = {
       if (!pedido) throw noEncontrado('El pedido no existe.');
       return pedido;
     },
+
+    // F6: sólo el personal ve la cola.
+    pedidos: (_padre, { mesaId, estado }, contexto) => {
+      exigirRol(contexto, PERSONAL);
+      return pedidos.listarPedidos({ mesaId, estado });
+    },
   },
 
   Mutation: {
     crearPedido: async (_padre, { input }) => {
       const pedido = validar(esquemaNuevoPedido, input);
       return deNegocio(() => pedidos.crearPedido(pedido));
+    },
+
+    // F6: sólo barista y admin cambian estados, y sólo con transiciones válidas.
+    cambiarEstadoPedido: (_padre, { id, estado }, contexto) => {
+      exigirRol(contexto, ['barista', 'admin']);
+      const numero = idEntero(id);
+      if (numero === null) throw noEncontrado('El pedido no existe.');
+      return deNegocio(() => pedidos.cambiarEstadoPedido(numero, estado));
     },
   },
 
