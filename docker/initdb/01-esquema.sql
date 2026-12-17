@@ -32,8 +32,8 @@ CREATE TABLE IF NOT EXISTS mesas (
 
 CREATE TABLE IF NOT EXISTS pedidos (
     id        SERIAL PRIMARY KEY,
-    mesa_id   INTEGER REFERENCES mesas(id),  -- NULL = para retirar en la barra
-    mesa      TEXT,                          -- texto libre del TP4 (API REST)
+    mesa_id   INTEGER REFERENCES mesas(id),
+    mesa      TEXT,
     cliente   TEXT,
     estado    TEXT NOT NULL DEFAULT 'abierto',
     total     NUMERIC(12, 2) NOT NULL DEFAULT 0,

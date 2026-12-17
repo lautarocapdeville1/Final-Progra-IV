@@ -163,8 +163,6 @@ router.post('/cambiar-contrasena', async (req, res, next) => {
  * shell.
  * -----------------------------------------------------------------------------
  */
-// Lista blanca: sólo se puede probar la conexión contra estos hosts. Es la
-// misma que usa la API GraphQL (src/services/conexion.service.ts).
 
 router.post('/probar-conexion', (req, res) => {
   const { host } = req.body || {};

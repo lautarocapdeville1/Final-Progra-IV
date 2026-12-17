@@ -1,7 +1,3 @@
-/**
- * F10 · Sin N+1 con DataLoader (openspec/changes/f10-sin-n-mas-uno).
- * Cuenta las consultas SQL que hace UNA petición HTTP a POST /graphql.
- */
 import crypto from 'crypto';
 import request from 'supertest';
 import { beforeAll, describe, expect, test } from 'vitest';
@@ -13,7 +9,6 @@ import { sesiones } from '../../src/middleware/sesion';
 
 let cookieBarista = '';
 
-/** Pedidos de prueba: 20 pedidos de las mesas 1 a 10, con 3 ítems cada uno. */
 const PEDIDOS = Array.from({ length: 20 }, (_, i) => ({
   mesaId: (i % 10) + 1,
   items: [
@@ -41,7 +36,6 @@ async function sembrarPedidos(): Promise<number[]> {
   return ids;
 }
 
-/** Ejecuta la operación por HTTP y devuelve la respuesta y las consultas SQL que hizo. */
 async function medir(query: string, variables: Record<string, unknown> = {}) {
   const antes = db.cantidadDeConsultas();
   const res = await request(app)

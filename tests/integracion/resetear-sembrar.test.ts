@@ -1,6 +1,3 @@
-/**
- * TPFINAL-34 · Mutaciones resetear y sembrar, sólo con NODE_ENV=test.
- */
 import { beforeAll, describe, expect, test } from 'vitest';
 
 import * as db from '../../src/db';
@@ -37,7 +34,6 @@ describe('TPFINAL-34 · resetear y sembrar', () => {
   test('resetear + sembrar vuelve siempre a los mismos datos, con los mismos ids de producto', async () => {
     const { rows: antes } = await db.query<{ id: number; nombre: string }>('SELECT id, nombre FROM productos ORDER BY id');
 
-    // Datos que deja un test: pedido, reseña, usuario y producto nuevos, y un producto desactivado.
     await db.query("INSERT INTO pedidos (mesa_id, estado, total) VALUES (4, 'abierto', 100)");
     await db.query("INSERT INTO comentarios (autor, texto, calificacion) VALUES ('x', 'y', 5)");
     await db.query("INSERT INTO usuarios (username, password, rol) VALUES ('intruso', 'x', 'admin')");

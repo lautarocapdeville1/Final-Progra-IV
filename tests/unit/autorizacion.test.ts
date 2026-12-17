@@ -1,6 +1,3 @@
-/**
- * Helper que controla la sesión y el rol en los resolvers.
- */
 import { GraphQLError } from 'graphql';
 import { describe, expect, test } from 'vitest';
 

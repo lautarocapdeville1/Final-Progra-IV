@@ -1,6 +1,3 @@
-/**
- * F9 · Administración (openspec/changes/f9-administracion).
- */
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import * as db from '../../src/db';
@@ -33,7 +30,6 @@ async function rolDe(id: number): Promise<string> {
   return rows[0].rol;
 }
 
-/** Crea un pedido directo en la base con la fecha indicada. */
 async function pedido(items: [number, number][], opciones: { fecha?: string; estado?: string } = {}): Promise<void> {
   const { rows } = await db.query<{ id: number }>(
     "INSERT INTO pedidos (estado, total, creado_en) VALUES ($1, 0, COALESCE($2::timestamptz, now())) RETURNING id",

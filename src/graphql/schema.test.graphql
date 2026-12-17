@@ -1,8 +1,3 @@
-# =============================================================================
-# Extensión del esquema que SÓLO existe con NODE_ENV=test.
-# No forma parte del esquema de producción (ver src/graphql/esquema.ts).
-# =============================================================================
-
 extend type Mutation {
   "Borra los pedidos, las reseñas, los usuarios y lo que hayan creado los tests."
   resetear: Boolean!

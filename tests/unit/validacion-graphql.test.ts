@@ -1,6 +1,3 @@
-/**
- * validar(): convierte los errores de Zod en BAD_USER_INPUT legibles.
- */
 import { GraphQLError } from 'graphql';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';

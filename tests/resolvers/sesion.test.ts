@@ -1,6 +1,3 @@
-/**
- * F8 · Sesión: login, logout y yo (openspec/changes/f8-sesion).
- */
 import { buildSchema, isObjectType } from 'graphql';
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest';
 
@@ -96,7 +93,6 @@ describe('F8 · límite de intentos por login', () => {
     expect(res.data).toBeNull();
     expect((res.errors ?? []).map((e) => [e.path?.[0], e.extensions?.code])).toEqual([['l0', 'UNAUTHENTICATED']]);
 
-    // Se contó un intento: con 4 fallos más la cuenta queda bloqueada.
     for (let i = 0; i < 4; i++) await login('mozo', `otra-${i}`);
     expect(codigo(await login('mozo', 'mozo123'))).toBe('TOO_MANY_REQUESTS');
   });

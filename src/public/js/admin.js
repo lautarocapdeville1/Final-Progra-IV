@@ -15,10 +15,6 @@
     return Number(valor || 0).toLocaleString('es-AR', { style: 'currency', currency: 'ARS' });
   }
 
-  /**
-   * Crea un elemento del DOM sin interpretar nunca texto como HTML.
-   * Los textos se asignan con textContent (corrección de XSS).
-   */
   function crear(tag, props, hijos) {
     var nodo = document.createElement(tag);
     Object.keys(props || {}).forEach(function (clave) {
@@ -35,13 +31,11 @@
     return nodo;
   }
 
-  /** Reemplaza el contenido de un contenedor por los nodos indicados. */
   function pintar(contenedor, nodos) {
     contenedor.textContent = '';
     nodos.forEach(function (nodo) { contenedor.appendChild(nodo); });
   }
 
-  /** Arma una tabla: encabezados (texto o {texto, clase}) y filas de celdas. */
   function tabla(encabezados, filas) {
     var celdaEncabezado = function (h) {
       return typeof h === 'string' ? crear('th', { texto: h }) : crear('th', { clase: h.clase, texto: h.texto });
@@ -61,7 +55,6 @@
     });
   }
 
-  // Token anti-CSRF de la sesión actual (se pide al servidor, no se fija en el HTML).
   var csrfToken = null;
 
   function obtenerCsrf() {
@@ -69,17 +62,12 @@
     return fetch(API + '/csrf-token', { credentials: 'same-origin' })
       .then(function (res) { return res.ok ? res.json() : {}; })
       .then(function (data) {
-        csrfToken = data.token || null; // null si no hay sesión
+        csrfToken = data.token || null;
         return csrfToken;
       })
       .catch(function () { return null; });
   }
 
-  /**
-   * Llama a la API. En POST/PUT/PATCH/DELETE manda el token anti-CSRF en la
-   * cabecera X-CSRF-Token; si el servidor lo rechaza (por ejemplo porque la
-   * sesión cambió), lo vuelve a pedir y reintenta una sola vez.
-   */
   function api(url, opciones, reintento) {
     opciones = Object.assign({ credentials: 'same-origin' }, opciones || {});
     var metodo = (opciones.method || 'GET').toUpperCase();
@@ -92,7 +80,6 @@
       return fetch(API + url, opciones);
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
-        // Login y logout cambian la sesión: el token anterior deja de valer.
         if (url === '/auth/login' || url === '/auth/logout') csrfToken = null;
 
         if (res.status === 403 && data.codigo === 'CSRF' && !reintento) {
@@ -130,8 +117,6 @@
 
   function feedback(el, mensaje, ok) {
     el.className = 'form-feedback ' + (ok ? 'is-ok' : 'is-error');
-    // CORREGIDO (XSS reflejado): el mensaje (que puede venir del servidor)
-    // se muestra como texto, nunca como HTML.
     el.textContent = mensaje;
   }
 

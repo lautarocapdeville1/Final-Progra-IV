@@ -1,6 +1,3 @@
-/**
- * F1 · contexto de GraphQL con el usuario de la sesión.
- */
 import crypto from 'crypto';
 import type { Request, Response } from 'express';
 import { describe, expect, test } from 'vitest';

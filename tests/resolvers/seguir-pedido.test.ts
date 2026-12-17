@@ -1,6 +1,3 @@
-/**
- * F5 · pedido(id) público (openspec/changes/f5-seguir-pedido).
- */
 import { beforeAll, describe, expect, test } from 'vitest';
 
 import * as db from '../../src/db';

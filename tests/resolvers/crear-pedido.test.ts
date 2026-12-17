@@ -1,6 +1,3 @@
-/**
- * F4 · crearPedido (openspec/changes/f4-crear-pedido).
- */
 import { beforeAll, describe, expect, test } from 'vitest';
 
 import * as db from '../../src/db';

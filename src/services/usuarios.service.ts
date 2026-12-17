@@ -14,8 +14,6 @@ import type { Usuario } from '../tipos';
  */
 
 // Columnas que se devuelven al listar: nunca el hash de la contraseña.
-// Es una lista blanca fija (no sale de la entrada del usuario) y se arma con
-// .join() para que ninguna consulta interpole valores sueltos.
 const COLUMNAS_PUBLICAS = ['id', 'username', 'rol', 'nombre', 'creado_en'];
 
 const ROLES_VALIDOS = ['admin', 'barista', 'mozo', 'cliente'];

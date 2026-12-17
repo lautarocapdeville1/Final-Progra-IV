@@ -1,6 +1,3 @@
-/**
- * F10 · Loaders por petición (CA-4) y orden de los resultados por lote.
- */
 import type { Request, Response } from 'express';
 import { beforeAll, describe, expect, test } from 'vitest';
 

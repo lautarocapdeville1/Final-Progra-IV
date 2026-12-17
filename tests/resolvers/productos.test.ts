@@ -1,7 +1,3 @@
-/**
- * F2 · Catálogo con filtros y F3 · Precio del dominio
- * (openspec/changes/f2-f3-catalogo-precio).
- */
 import { beforeAll, describe, expect, test } from 'vitest';
 
 import * as db from '../../src/db';

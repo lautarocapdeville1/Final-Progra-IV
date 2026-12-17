@@ -1,6 +1,3 @@
-/**
- * F7 · Reseñas (openspec/changes/f7-resenas).
- */
 import { beforeAll, describe, expect, test } from 'vitest';
 
 import * as db from '../../src/db';

@@ -110,11 +110,6 @@ export interface ReporteOrigen {
   facturado: Numerico;
 }
 
-/**
- * Unidades y facturado por origen del café entre dos fechas (inclusive),
- * sin pedidos cancelados ni productos sin origen (pastelería).
- * Fechas AAAA-MM-DD o null (sin límite). Texto SQL fijo y parametrizado.
- */
 export async function porOrigen(filtros: { desde: string | null; hasta: string | null }): Promise<ReporteOrigen[]> {
   const { rows } = await db.query<ReporteOrigen>(
     `SELECT pr.variedad AS origen,

@@ -1,6 +1,3 @@
-/**
- * F6 · Cola de la barra (openspec/changes/f6-cola-barra).
- */
 import { beforeAll, describe, expect, test } from 'vitest';
 
 import * as db from '../../src/db';

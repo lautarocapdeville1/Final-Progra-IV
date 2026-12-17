@@ -1,6 +1,3 @@
-/**
- * F8 · La cookie de sesión de punta a punta por HTTP (CA-9).
- */
 import request from 'supertest';
 import { beforeAll, describe, expect, test } from 'vitest';
 

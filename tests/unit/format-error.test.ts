@@ -1,6 +1,3 @@
-/**
- * F1 · formatError: los errores no filtran detalles internos.
- */
 import { GraphQLError, type GraphQLFormattedError } from 'graphql';
 import { describe, expect, test, vi } from 'vitest';
 

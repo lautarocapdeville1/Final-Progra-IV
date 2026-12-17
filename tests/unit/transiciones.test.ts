@@ -1,6 +1,3 @@
-/**
- * Transiciones de estado del pedido (regla de negocio de F6).
- */
 import { describe, expect, test } from 'vitest';
 
 import { transicionValida } from '../../src/services/pedidos.service';

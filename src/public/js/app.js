@@ -22,14 +22,6 @@
     return n.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' });
   }
 
-  /**
-   * Crea un elemento del DOM sin interpretar nunca texto como HTML.
-   * Los textos se asignan con textContent, así que un "<script>" que venga
-   * del servidor o del usuario queda como texto plano (corrección de XSS).
-   *
-   *   crear('span', { clase: 'tag', texto: p.tipo })
-   *   crear('button', { clase: 'btn', 'data-id': p.id, texto: 'Agregar' })
-   */
   function crear(tag, props, hijos) {
     var nodo = document.createElement(tag);
     Object.keys(props || {}).forEach(function (clave) {
@@ -46,7 +38,6 @@
     return nodo;
   }
 
-  /** Reemplaza el contenido de un contenedor por los nodos indicados. */
   function pintar(contenedor, nodos) {
     contenedor.textContent = '';
     nodos.forEach(function (nodo) { contenedor.appendChild(nodo); });
@@ -145,8 +136,6 @@
       return;
     }
 
-    // CORREGIDO (XSS): las tarjetas se arman con nodos y textContent, así
-    // que un nombre de producto con HTML se muestra como texto.
     pintar(grid, productos.map(function (p) {
       window.__productos[p.id] = p;
       return crear('article', { clase: 'product-card' }, [
@@ -278,7 +267,6 @@
       }),
     }).then(function (resp) {
       if (!resp.ok) {
-        // CORREGIDO (XSS reflejado): el mensaje del servidor va con textContent.
         feedback.className = 'form-feedback is-error';
         feedback.textContent = 'No pudimos enviar el pedido: ' + (resp.data.error || 'error desconocido');
         return;
@@ -304,8 +292,6 @@
         pintar(cont, [vacio('Todavía no hay reseñas. ¡Sé el primero!')]);
         return;
       }
-      // CORREGIDO (VUL-07): autor y texto vienen de la base (datos de usuario)
-      // y se insertan con textContent, nunca como HTML.
       pintar(cont, resp.data.comentarios.map(function (c) {
         var estrellas = '';
         var i;
@@ -410,5 +396,4 @@
     init();
   }
 }());
-
 

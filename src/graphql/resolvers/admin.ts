@@ -6,10 +6,6 @@ import { deNegocio, noEncontrado, prohibido } from '../errores';
 import type { Resolvers } from '../generated/tipos';
 import { esquemaReporte, idEntero, validar } from '../validacion';
 
-/**
- * F9 · Administración. Todo exige el rol ADMIN, controlado en cada resolver
- * (fallas 18 y 19 del TP4).
- */
 export const resolversAdmin: Resolvers = {
   Query: {
     usuarios: (_padre, _argumentos, contexto) => {

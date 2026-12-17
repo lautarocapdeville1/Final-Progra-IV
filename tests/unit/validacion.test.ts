@@ -1,6 +1,3 @@
-/**
- * Tests unitarios de las funciones de validación de entrada (servidor).
- */
 import { describe, test } from 'vitest';
 import assert from 'node:assert/strict';
 

@@ -19,7 +19,6 @@ RUN npm install --no-audit --no-fund
 COPY src ./src
 COPY scripts ./scripts
 COPY tests ./tests
-# El esquema de la base: lo usa también PGlite cuando npm test corre en memoria.
 COPY docker/initdb ./docker/initdb
 
 # Archivos de infraestructura: el checklist de seguridad los revisa también

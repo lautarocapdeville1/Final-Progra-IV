@@ -1,33 +1,12 @@
-/**
- * Rate limiting del login (protección contra fuerza bruta).
- *
- * Cuenta INTENTOS de login fallidos, no peticiones HTTP. La diferencia importa
- * en GraphQL: una sola petición puede traer cien `login` con alias, y un
- * límite por petición los dejaría pasar a todos (falla 26 del TP final).
- *
- * Hay dos contadores, cada uno con una ventana fija:
- *  - por cuenta: frena a quien prueba muchas contraseñas contra un usuario,
- *    aunque vaya cambiando de IP;
- *  - por IP: frena a quien prueba una contraseña contra muchos usuarios.
- *
- * Los contadores viven en memoria del proceso. Alcanza para una sola
- * instancia; con varias réplicas habría que guardarlos en Redis o similar.
- */
-
 export interface OpcionesRateLimitLogin {
-  /** Fallos permitidos por cuenta dentro de la ventana. */
   maxPorCuenta: number;
-  /** Fallos permitidos por IP dentro de la ventana. */
   maxPorIp: number;
-  /** Duración de la ventana, en milisegundos. */
   ventanaMs: number;
-  /** Reloj (inyectable para los tests). */
   ahora?: () => number;
 }
 
 export interface EstadoLimite {
   bloqueado: boolean;
-  /** Segundos hasta que se levante el bloqueo (0 si no está bloqueado). */
   reintentarEnSegundos: number;
 }
 
@@ -60,7 +39,6 @@ export function crearRateLimitLogin(
   const porCuenta = new Map<string, Contador>();
   const porIp = new Map<string, Contador>();
 
-  /** Devuelve el contador vigente (o undefined si no hay o ya venció). */
   function vigente(mapa: Map<string, Contador>, clave: string): Contador | undefined {
     const contador = mapa.get(clave);
     if (!contador) return undefined;
@@ -106,9 +84,6 @@ export function crearRateLimitLogin(
     },
 
     registrarExito(_ip, usuario) {
-      // Un login correcto demuestra que quien entra conoce la contraseña:
-      // se limpia el contador de la cuenta. El de la IP se mantiene, para que
-      // un atacante no pueda "resetearlo" entrando con una cuenta propia.
       porCuenta.delete(normalizarUsuario(usuario));
     },
 
@@ -119,5 +94,4 @@ export function crearRateLimitLogin(
   };
 }
 
-/** Instancia que usa la aplicación (REST y, más adelante, GraphQL). */
 export const rateLimitLogin = crearRateLimitLogin();

@@ -1,6 +1,3 @@
-/**
- * F4 · crearPedido por HTTP (openspec/changes/f4-crear-pedido, CA-10).
- */
 import request from 'supertest';
 import { beforeAll, describe, expect, test } from 'vitest';
 

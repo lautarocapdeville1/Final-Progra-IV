@@ -12,7 +12,6 @@ describe('tipos generados con GraphQL Code Generator', () => {
   });
 
   test('los tipos están al día con schema.graphql (npm run codegen ya se corrió)', () => {
-    // --check falla (exit != 0) si regenerar cambiaría el archivo.
     expect(() =>
       execFileSync(process.execPath, [path.join(RAIZ, 'node_modules', '.bin', 'graphql-codegen'), '--check'], {
         cwd: RAIZ,

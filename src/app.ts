@@ -13,7 +13,6 @@ import debugRoutes from './routes/debug.routes';
 import helmet from 'helmet';
 import { middlewareGraphql } from './graphql/servidor';
 
-
 const app = express();
 
 // CORREGIDO (VUL-25): helmet agrega las cabeceras de seguridad estándar
@@ -40,9 +39,6 @@ app.use('/uploads', express.static(config.uploadsDir));
 // Sitio web estático
 app.use(express.static(path.join(__dirname, 'public')));
 
-// --- GraphQL ----------------------------------------------------------------
-// Toda la API vive en POST /graphql. Cualquier otro método responde 405: así
-// una mutación nunca se puede disparar con un GET (un link o una imagen).
 app.post('/graphql', middlewareGraphql());
 app.all('/graphql', (req, res) => {
   res.set('Allow', 'POST').status(405).json({
@@ -54,7 +50,6 @@ app.all('/graphql', (req, res) => {
 app.get('/api/salud', (req, res) => {
   res.json({ ok: true, servicio: 'cafeteria-origen', hora: new Date().toISOString() });
 });
-
 
 app.get('/api/csrf-token', entregarTokenCsrf);
 app.use('/api', protegerCsrf);

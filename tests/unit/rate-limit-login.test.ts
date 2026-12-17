@@ -1,16 +1,8 @@
-/**
- * Tests unitarios del limitador de intentos de login (fuerza bruta).
- *
- * El limitador cuenta INTENTOS de login fallidos, no peticiones HTTP: así
- * sirve igual para la ruta REST y para el resolver de GraphQL, donde una sola
- * petición puede traer muchos `login` con alias.
- */
 import { describe, test } from 'vitest';
 import assert from 'node:assert/strict';
 
 import { crearRateLimitLogin } from '../../src/seguridad/rateLimitLogin';
 
-/** Reloj falso para poder "adelantar" el tiempo en los tests. */
 function relojFalso(inicio = 1_000_000) {
   let ahora = inicio;
   return {
@@ -63,7 +55,6 @@ describe('rateLimitLogin', () => {
       limite.registrarFallo('1.1.1.1', `usuario${i}`);
     }
     assert.equal(limite.consultar('1.1.1.1', 'otra-cuenta').bloqueado, true);
-    // Otra IP con otra cuenta sigue pudiendo entrar.
     assert.equal(limite.consultar('9.9.9.9', 'otra-cuenta').bloqueado, false);
   });
 

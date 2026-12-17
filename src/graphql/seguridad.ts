@@ -1,19 +1,7 @@
 import type { GraphQLFormattedError } from 'graphql';
 
-/**
- * Seguridad de la API GraphQL.
- *
- * Por ahora: formatError. Los límites de profundidad, costo, alias, batching
- * y tamaño (fallas 27 a 32) se suman acá.
- */
-
-/** Mensaje para cualquier error no previsto: nunca el original. */
 export const MENSAJE_ERROR_INTERNO = 'Error interno del servidor.';
 
-/**
- * Códigos de los errores esperados: los cinco de la consigna y los que usa
- * Apollo para documentos mal formados, inválidos o con variables erróneas.
- */
 const CODIGOS_ESPERADOS = new Set([
   'BAD_USER_INPUT',
   'NOT_FOUND',
@@ -28,14 +16,6 @@ const CODIGOS_ESPERADOS = new Set([
   'PERSISTED_QUERY_NOT_SUPPORTED',
 ]);
 
-/**
- * formatError de Apollo: se aplica a cada error antes de responder.
- *
- * - Error esperado: se devuelve su mensaje y su código, y nada más (ni
- *   stacktrace ni otras extensiones).
- * - Cualquier otro: el detalle real queda en el log del servidor y el cliente
- *   recibe un mensaje genérico con INTERNAL_SERVER_ERROR (sin stack ni SQL).
- */
 export function formatearError(formateado: GraphQLFormattedError, error: unknown): GraphQLFormattedError {
   const codigo = formateado.extensions?.code;
   const ubicacion = {

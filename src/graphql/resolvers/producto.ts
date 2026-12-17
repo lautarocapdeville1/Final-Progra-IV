@@ -3,13 +3,6 @@ import * as catalogo from '../../services/catalogo.service';
 import type { Resolvers } from '../generated/tipos';
 import { esquemaFiltroProductos, idEntero, validar } from '../validacion';
 
-/**
- * F2 · Catálogo con filtros y F3 · Precio del dominio.
- *
- * Resolvers delgados: validan, llaman a catalogo.service y adaptan los
- * nombres de las columnas a los del esquema. El precio NO se calcula acá:
- * viene de calcularPrecio() a través del servicio.
- */
 export const resolversProducto: Resolvers = {
   TipoProducto: { EXPRESO: 'espresso', FILTRADO: 'filtrado', PASTELERIA: 'pasteleria' },
 

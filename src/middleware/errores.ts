@@ -14,8 +14,6 @@ import type { NextFunction, Request, Response } from 'express';
 
 import type { ErrorHttp } from '../tipos';
 
-// El mensaje es fijo: nunca incluye la URL ni nada de lo que mandó el cliente
-// (si lo reflejara, sería un vector de XSS reflejado).
 export function rutaNoEncontrada(_req: Request, res: Response): void {
   res.status(404).json({ error: 'Ruta no encontrada.' });
 }

@@ -43,8 +43,6 @@ export async function crear({
   texto,
   calificacion,
 }: NuevoComentario): Promise<Comentario> {
-  // La API GraphQL acepta hasta 500 caracteres (F7). La ruta REST valida su
-  // propio límite de 280 antes de llegar acá.
   if (typeof texto !== 'string' || texto.length > 500) {
     throw new ErrorDeNegocio('entrada', 'La reseña debe tener entre 1 y 500 caracteres.');
   }

@@ -3,13 +3,6 @@ import path from 'path';
 
 import config from '../config';
 
-/**
- * Carga el esquema SDL.
- *
- * `schema.graphql` es el esquema de producción. `schema.test.graphql` agrega
- * las mutaciones que sólo existen con NODE_ENV=test (resetear y sembrar, para
- * que los E2E arranquen siempre con los mismos datos).
- */
 export const ARCHIVO_ESQUEMA = path.join(__dirname, 'schema.graphql');
 export const ARCHIVO_ESQUEMA_TEST = path.join(__dirname, 'schema.test.graphql');
 

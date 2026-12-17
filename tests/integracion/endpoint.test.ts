@@ -1,6 +1,3 @@
-/**
- * F1 · Endpoint único POST /graphql (openspec/changes/f1-endpoint-graphql).
- */
 import crypto from 'crypto';
 import request from 'supertest';
 import { describe, expect, test } from 'vitest';
@@ -10,7 +7,6 @@ import { sesiones } from '../../src/middleware/sesion';
 
 const SALUD = 'query Salud { __typename }';
 
-/** Crea una sesión directamente en el almacén y devuelve su cookie. */
 function sesionDePrueba(): { id: string; cookie: string } {
   const id = crypto.randomBytes(32).toString('hex');
   const ahora = Date.now();

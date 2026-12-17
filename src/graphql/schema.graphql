@@ -1,11 +1,3 @@
-# =============================================================================
-# Cafetería Origen — esquema GraphQL
-#
-# Es el contrato entre la API y el front, y la ÚNICA fuente de verdad: los
-# tipos de TypeScript se generan desde acá con `npm run codegen`.
-# Los precios y totales son enteros, en pesos.
-# =============================================================================
-
 enum TipoProducto {
   EXPRESO
   FILTRADO

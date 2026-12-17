@@ -1,17 +1,5 @@
 import type { CodegenConfig } from '@graphql-codegen/cli';
 
-/**
- * GraphQL Code Generator: genera los tipos de TypeScript de los resolvers a
- * partir del esquema SDL, que es la única fuente de verdad.
- *
- *   npm run codegen        regenera src/graphql/generated/tipos.ts
- *   npm run codegen:check  falla si los tipos no están al día
- *
- * - mappers: lo que devuelven los servicios (filas de la base) para cada tipo
- *   del esquema. Así un resolver de campo recibe la fila real como `parent`.
- * - enumValues: valor interno de cada enum (el que se guarda en la base).
- *   Apollo traduce EXPRESO <-> 'espresso', PENDIENTE <-> 'abierto', etc.
- */
 const config: CodegenConfig = {
   overwrite: true,
   schema: ['src/graphql/schema.graphql', 'src/graphql/schema.test.graphql'],
