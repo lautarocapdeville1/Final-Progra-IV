@@ -46,8 +46,13 @@ El límite de intentos MUST contarse por cada `login` ejecutado, aunque varios v
 
 #### Scenario: CA-6 los alias no esquivan el límite
 - **DADO (GIVEN)** la cuenta `mozo` sin intentos fallidos
-- **CUANDO (WHEN)** una sola operación trae 8 `login` con alias y contraseñas distintas
-- **ENTONCES (THEN)** los primeros 5 responden `UNAUTHENTICATED` y los demás `TOO_MANY_REQUESTS`
+- **CUANDO (WHEN)** una sola operación trae 8 `login` con alias y contraseñas incorrectas
+- **ENTONCES (THEN)** como `login` es no nulo y las mutaciones se ejecutan en serie, la operación se corta en el primer fallo: hay un solo error (`UNAUTHENTICATED` en el primer alias), `data` es `null` y se cuenta un intento, de modo que con 4 fallos más la cuenta queda bloqueada
+
+#### Scenario: CA-6b una cuenta bloqueada sigue bloqueada con alias
+- **DADO (GIVEN)** la cuenta `mozo` bloqueada después de 5 fallos
+- **CUANDO (WHEN)** una operación trae varios `login` con alias, uno con la contraseña correcta
+- **ENTONCES (THEN)** el primer alias responde `TOO_MANY_REQUESTS`, no se ejecuta ningún otro y no se inicia sesión
 
 ### Requirement: Cerrar sesión y usuario actual (F8)
 `logout` SHALL destruir la sesión en el servidor y borrar la cookie; `yo` SHALL devolver el usuario de la sesión o `null`.
