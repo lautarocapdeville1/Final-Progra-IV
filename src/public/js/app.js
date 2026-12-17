@@ -22,11 +22,38 @@
     return n.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' });
   }
 
-  function raw(valor) {
-    // FALLA: esta función NO escapa nada, devuelve el valor tal cual.
-    // La forma correcta de renderizar texto del servidor es escaparHtml()
-    // (o textContent en vez de innerHTML).
-    return String(valor == null ? '' : valor);
+  /**
+   * Crea un elemento del DOM sin interpretar nunca texto como HTML.
+   * Los textos se asignan con textContent, así que un "<script>" que venga
+   * del servidor o del usuario queda como texto plano (corrección de XSS).
+   *
+   *   crear('span', { clase: 'tag', texto: p.tipo })
+   *   crear('button', { clase: 'btn', 'data-id': p.id, texto: 'Agregar' })
+   */
+  function crear(tag, props, hijos) {
+    var nodo = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (clave) {
+      var valor = props[clave];
+      if (valor == null || valor === false) return;
+      if (clave === 'texto') nodo.textContent = String(valor);
+      else if (clave === 'clase') nodo.className = valor;
+      else nodo.setAttribute(clave, valor === true ? '' : String(valor));
+    });
+    (hijos || []).forEach(function (hijo) {
+      if (hijo == null) return;
+      nodo.appendChild(typeof hijo === 'string' ? document.createTextNode(hijo) : hijo);
+    });
+    return nodo;
+  }
+
+  /** Reemplaza el contenido de un contenedor por los nodos indicados. */
+  function pintar(contenedor, nodos) {
+    contenedor.textContent = '';
+    nodos.forEach(function (nodo) { contenedor.appendChild(nodo); });
+  }
+
+  function vacio(mensaje) {
+    return crear('p', { clase: 'empty', texto: mensaje });
   }
 
     // Token anti-CSRF de la sesión actual (se pide al servidor, no se fija en el HTML).
@@ -89,12 +116,6 @@
     }
   }
 
-  function escaparHtml(texto) {
-    var div = document.createElement('div');
-    div.textContent = texto == null ? '' : String(texto);
-    return div.innerHTML;
-  }
-
   /* ------------------------------------------------------------- catálogo */
   function urlCatalogo() {
     var params = new URLSearchParams();
@@ -120,36 +141,28 @@
     var grid = $('#productos-grid');
 
     if (!productos || productos.length === 0) {
-      grid.innerHTML = '<p class="empty">No encontramos productos con esos filtros.</p>';
+      pintar(grid, [vacio('No encontramos productos con esos filtros.')]);
       return;
     }
 
-    // ---------------------------------------------------------------
-    // FALLA (XSS reflejado / almacenado): el HTML se construye con
-    // innerHTML a partir de datos que vienen del servidor (nombres de
-    // producto y texto de la búsqueda). Un "<script>" en el buscador o
-    // en el nombre de un producto se ejecuta en el navegador.
-    //
-    // Corrección: usar textContent, o escapar los valores antes de
-    // interpolarlos (ver la función escaparHtml de arriba).
-    // ---------------------------------------------------------------
-    grid.innerHTML = productos.map(function (p) {
+    // CORREGIDO (XSS): las tarjetas se arman con nodos y textContent, así
+    // que un nombre de producto con HTML se muestra como texto.
+    pintar(grid, productos.map(function (p) {
       window.__productos[p.id] = p;
-      var tags = '<span class="tag">' + raw(p.tipo) + '</span>';
-      if (p.variedad) tags += '<span class="tag tag-origen">' + raw(p.variedad) + '</span>';
-      if (p.tamano) tags += '<span class="tag">' + raw(p.tamano) + '</span>';
-
-      return '' +
-        '<article class="product-card">' +
-        '  <div class="product-top">' +
-        '    <h3 class="product-name">' + raw(p.nombre) + '</h3>' +
-        '    <span class="product-price">' + money(p.precio) + '</span>' +
-        '  </div>' +
-        '  <div class="product-tags">' + tags + '</div>' +
-        '  <p class="product-desc">' + raw(p.descripcion) + '</p>' +
-        '  <button class="btn btn-ghost btn-agregar" data-id="' + raw(p.id) + '">Agregar</button>' +
-        '</article>';
-    }).join('');
+      return crear('article', { clase: 'product-card' }, [
+        crear('div', { clase: 'product-top' }, [
+          crear('h3', { clase: 'product-name', texto: p.nombre }),
+          crear('span', { clase: 'product-price', texto: money(p.precio) }),
+        ]),
+        crear('div', { clase: 'product-tags' }, [
+          crear('span', { clase: 'tag', texto: p.tipo }),
+          p.variedad ? crear('span', { clase: 'tag tag-origen', texto: p.variedad }) : null,
+          p.tamano ? crear('span', { clase: 'tag', texto: p.tamano }) : null,
+        ]),
+        crear('p', { clase: 'product-desc', texto: p.descripcion }),
+        crear('button', { clase: 'btn btn-ghost btn-agregar', 'data-id': p.id, texto: 'Agregar' }),
+      ]);
+    }));
   }
 
   function renderResultado(filtros, total) {
@@ -170,7 +183,7 @@
   }
 
   function renderErrorProductos(mensaje) {
-    $('#productos-grid').innerHTML = '<p class="empty">No se pudo cargar el menú: ' + (mensaje || 'error desconocido') + '</p>';
+    pintar($('#productos-grid'), [vacio('No se pudo cargar el menú: ' + (mensaje || 'error desconocido'))]);
   }
 
   /* --------------------------------------------------------------- carrito */
@@ -214,37 +227,38 @@
     var total = 0;
 
     if (estado.carrito.length === 0) {
-      cont.innerHTML = '<p class="empty">El carrito está vacío.</p>';
-      lista.innerHTML = '';
+      pintar(cont, [vacio('El carrito está vacío.')]);
+      pintar(lista, []);
       $('#resumen-total').textContent = money(0);
       return;
     }
 
-    cont.innerHTML = estado.carrito.map(function (item, i) {
+    pintar(cont, estado.carrito.map(function (item, i) {
       var subtotal = item.precio * item.cantidad;
       total += subtotal;
-      return '' +
-        '<div class="cart-item">' +
-        '  <div>' +
-        '    <div class="cart-item-name">' + raw(item.nombre) + '</div>' +
-        '    <div class="cart-item-meta">' + money(item.precio) + ' c/u</div>' +
-        '  </div>' +
-        '  <div class="qty-control">' +
-        '    <button type="button" data-acc="menos" data-i="' + i + '">&minus;</button>' +
-        '    <span>' + item.cantidad + '</span>' +
-        '    <button type="button" data-acc="mas" data-i="' + i + '">+</button>' +
-        '  </div>' +
-        '  <div>' +
-        '    <div class="cart-item-price">' + money(subtotal) + '</div>' +
-        '    <button type="button" class="link-danger" data-acc="quitar" data-i="' + i + '">Quitar</button>' +
-        '  </div>' +
-        '</div>';
-    }).join('');
+      return crear('div', { clase: 'cart-item' }, [
+        crear('div', {}, [
+          crear('div', { clase: 'cart-item-name', texto: item.nombre }),
+          crear('div', { clase: 'cart-item-meta', texto: money(item.precio) + ' c/u' }),
+        ]),
+        crear('div', { clase: 'qty-control' }, [
+          crear('button', { type: 'button', 'data-acc': 'menos', 'data-i': i, texto: '\u2212' }),
+          crear('span', { texto: item.cantidad }),
+          crear('button', { type: 'button', 'data-acc': 'mas', 'data-i': i, texto: '+' }),
+        ]),
+        crear('div', {}, [
+          crear('div', { clase: 'cart-item-price', texto: money(subtotal) }),
+          crear('button', { type: 'button', clase: 'link-danger', 'data-acc': 'quitar', 'data-i': i, texto: 'Quitar' }),
+        ]),
+      ]);
+    }));
 
-    lista.innerHTML = estado.carrito.map(function (item) {
-      return '<li><span>' + raw(item.nombre) + ' × ' + item.cantidad + '</span><span>' +
-        money(item.precio * item.cantidad) + '</span></li>';
-    }).join('');
+    pintar(lista, estado.carrito.map(function (item) {
+      return crear('li', {}, [
+        crear('span', { texto: item.nombre + ' × ' + item.cantidad }),
+        crear('span', { texto: money(item.precio * item.cantidad) }),
+      ]);
+    }));
 
     $('#resumen-total').textContent = money(total);
   }
@@ -264,9 +278,9 @@
       }),
     }).then(function (resp) {
       if (!resp.ok) {
-        // FALLA (XSS reflejado): el mensaje del servidor se pinta con innerHTML.
+        // CORREGIDO (XSS reflejado): el mensaje del servidor va con textContent.
         feedback.className = 'form-feedback is-error';
-        feedback.innerHTML = 'No pudimos enviar el pedido: ' + (resp.data.error || 'error desconocido');
+        feedback.textContent = 'No pudimos enviar el pedido: ' + (resp.data.error || 'error desconocido');
         return;
       }
       feedback.className = 'form-feedback is-ok';
@@ -287,24 +301,23 @@
     return api('/comentarios').then(function (resp) {
       var cont = $('#lista-resenas');
       if (!resp.ok || !resp.data.comentarios || resp.data.comentarios.length === 0) {
-        cont.innerHTML = '<p class="empty">Todavía no hay reseñas. ¡Sé el primero!</p>';
+        pintar(cont, [vacio('Todavía no hay reseñas. ¡Sé el primero!')]);
         return;
       }
-      // CORREGIDO (VUL-07): autor y texto vienen de la base (datos de usuario),
-      // se escapan con escaparHtml() antes de insertarlos en el HTML.
-      cont.innerHTML = resp.data.comentarios.map(function (c) {
+      // CORREGIDO (VUL-07): autor y texto vienen de la base (datos de usuario)
+      // y se insertan con textContent, nunca como HTML.
+      pintar(cont, resp.data.comentarios.map(function (c) {
         var estrellas = '';
         var i;
         for (i = 0; i < Number(c.calificacion || 0); i++) estrellas += '★';
-        return '' +
-          '<article class="review">' +
-          '  <div class="review-head">' +
-          '    <span class="review-author">' + escaparHtml(c.autor) + '</span>' +
-          '    <span class="review-stars">' + estrellas + '</span>' +
-          '  </div>' +
-          '  <p class="review-text">' + escaparHtml(c.texto) + '</p>' +
-          '</article>';
-      }).join('');
+        return crear('article', { clase: 'review' }, [
+          crear('div', { clase: 'review-head' }, [
+            crear('span', { clase: 'review-author', texto: c.autor }),
+            crear('span', { clase: 'review-stars', texto: estrellas }),
+          ]),
+          crear('p', { clase: 'review-text', texto: c.texto }),
+        ]);
+      }));
     });
   }
 
@@ -321,7 +334,7 @@
     }).then(function (resp) {
       if (!resp.ok) {
         feedback.className = 'form-feedback is-error';
-        feedback.innerHTML = 'No se pudo publicar: ' + (resp.data.error || 'error desconocido');
+        feedback.textContent = 'No se pudo publicar: ' + (resp.data.error || 'error desconocido');
         return;
       }
       feedback.className = 'form-feedback is-ok';

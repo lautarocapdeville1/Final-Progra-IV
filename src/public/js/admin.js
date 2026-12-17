@@ -15,15 +15,50 @@
     return Number(valor || 0).toLocaleString('es-AR', { style: 'currency', currency: 'ARS' });
   }
 
-  function raw(valor) {
-    // FALLA: no escapa nada. Usar escaparHtml() / textContent.
-    return String(valor == null ? '' : valor);
+  /**
+   * Crea un elemento del DOM sin interpretar nunca texto como HTML.
+   * Los textos se asignan con textContent (corrección de XSS).
+   */
+  function crear(tag, props, hijos) {
+    var nodo = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (clave) {
+      var valor = props[clave];
+      if (valor == null || valor === false) return;
+      if (clave === 'texto') nodo.textContent = String(valor);
+      else if (clave === 'clase') nodo.className = valor;
+      else nodo.setAttribute(clave, valor === true ? '' : String(valor));
+    });
+    (hijos || []).forEach(function (hijo) {
+      if (hijo == null) return;
+      nodo.appendChild(typeof hijo === 'string' ? document.createTextNode(hijo) : hijo);
+    });
+    return nodo;
   }
 
-  function escaparHtml(texto) {
-    var div = document.createElement('div');
-    div.textContent = texto == null ? '' : String(texto);
-    return div.innerHTML;
+  /** Reemplaza el contenido de un contenedor por los nodos indicados. */
+  function pintar(contenedor, nodos) {
+    contenedor.textContent = '';
+    nodos.forEach(function (nodo) { contenedor.appendChild(nodo); });
+  }
+
+  /** Arma una tabla: encabezados (texto o {texto, clase}) y filas de celdas. */
+  function tabla(encabezados, filas) {
+    var celdaEncabezado = function (h) {
+      return typeof h === 'string' ? crear('th', { texto: h }) : crear('th', { clase: h.clase, texto: h.texto });
+    };
+    return [
+      crear('thead', {}, [crear('tr', {}, encabezados.map(celdaEncabezado))]),
+      crear('tbody', {}, filas.map(function (celdas) { return crear('tr', {}, celdas); })),
+    ];
+  }
+
+  function kpis(lista) {
+    return lista.map(function (k) {
+      return crear('div', { clase: 'kpi' }, [
+        crear('div', { clase: 'kpi-label', texto: k.label }),
+        crear('div', { clase: 'kpi-value', texto: k.value }),
+      ]);
+    });
   }
 
   function api(url, opciones) {
@@ -60,7 +95,9 @@
 
   function feedback(el, mensaje, ok) {
     el.className = 'form-feedback ' + (ok ? 'is-ok' : 'is-error');
-    el.innerHTML = mensaje;
+    // CORREGIDO (XSS reflejado): el mensaje (que puede venir del servidor)
+    // se muestra como texto, nunca como HTML.
+    el.textContent = mensaje;
   }
 
   /* ------------------------------------------------------------------ login */
@@ -74,8 +111,6 @@
       password: $('#login-password').value,
     }).then(function (resp) {
       if (!resp.ok) {
-        // FALLA (XSS reflejado): el mensaje del servidor (que incluye el
-        // usuario enviado) se pinta con innerHTML.
         feedback(caja, 'No pudimos iniciar sesión: ' + (resp.data.error || 'error desconocido'), false);
         return;
       }
@@ -89,15 +124,19 @@
       usuario = null;
       $('#vista-login').hidden = false;
       $('#vista-panel').hidden = true;
-      $('#admin-user').innerHTML = '';
+      $('#admin-user').textContent = '';
     });
   }
 
   function mostrarPanel() {
     $('#vista-login').hidden = true;
     $('#vista-panel').hidden = false;
-    $('#admin-user').innerHTML =
-      'Sesión de <strong>' + raw(usuario.nombre) + '</strong> · rol: <strong>' + raw(usuario.rol) + '</strong>';
+    pintar($('#admin-user'), [
+      document.createTextNode('Sesión de '),
+      crear('strong', { texto: usuario.nombre }),
+      document.createTextNode(' · rol: '),
+      crear('strong', { texto: usuario.rol }),
+    ]);
     $('#panel-bienvenida').textContent = 'Hola, ' + usuario.nombre;
     cargarTodo();
   }
@@ -116,12 +155,12 @@
       api('/reportes/mas-vendido').then(function (m) {
         api('/reportes/cantidad-vendida').then(function (c) {
           var mas = m.data.producto;
-          var kpis = [
+          var datos = [
             { label: 'Facturación total', value: money(f.data.facturado) },
             { label: 'Pedidos registrados', value: f.data.pedidos },
             {
               label: 'Producto más vendido',
-              value: mas ? raw(mas.nombre) : '—',
+              value: mas ? mas.nombre : '—',
             },
             {
               label: 'Unidades por tipo',
@@ -131,10 +170,7 @@
             },
           ];
 
-          $('#kpis').innerHTML = kpis.map(function (k) {
-            return '<div class="kpi"><div class="kpi-label">' + raw(k.label) + '</div>' +
-              '<div class="kpi-value">' + raw(k.value) + '</div></div>';
-          }).join('');
+          pintar($('#kpis'), kpis(datos));
         });
       });
     });
@@ -142,37 +178,37 @@
 
   /* --------------------------------------------------------------- pedidos */
   function tablaPedidos(filas, conAcciones) {
-    if (!filas || filas.length === 0) return '<p class="empty">No hay pedidos.</p>';
+    if (!filas || filas.length === 0) return [crear('p', { clase: 'empty', texto: 'No hay pedidos.' })];
 
-    var html = '<thead><tr><th>#</th><th>Mesa</th><th>Cliente</th><th>Estado</th>' +
-      '<th class="num">Total</th><th>Fecha</th>' + (conAcciones ? '<th>Acciones</th>' : '') + '</tr></thead><tbody>';
+    var encabezados = ['#', 'Mesa', 'Cliente', 'Estado', { texto: 'Total', clase: 'num' }, 'Fecha'];
+    if (conAcciones) encabezados.push('Acciones');
 
-    filas.forEach(function (p) {
-      html += '<tr>' +
-        '<td>' + raw(p.id) + '</td>' +
-        '<td>' + raw(p.mesa) + '</td>' +
-        '<td>' + raw(p.cliente) + '</td>' +
-        '<td><span class="badge badge-' + raw(p.estado) + '">' + raw(p.estado) + '</span></td>' +
-        '<td class="num">' + money(p.total) + '</td>' +
-        '<td>' + new Date(p.creado_en).toLocaleString('es-AR') + '</td>' +
-        (conAcciones
-          ? '<td><select data-pedido="' + raw(p.id) + '" class="sel-estado">' +
+    return tabla(encabezados, filas.map(function (p) {
+      var celdas = [
+        crear('td', { texto: p.id }),
+        crear('td', { texto: p.mesa }),
+        crear('td', { texto: p.cliente }),
+        crear('td', {}, [crear('span', { clase: 'badge badge-' + p.estado, texto: p.estado })]),
+        crear('td', { clase: 'num', texto: money(p.total) }),
+        crear('td', { texto: new Date(p.creado_en).toLocaleString('es-AR') }),
+      ];
+      if (conAcciones) {
+        celdas.push(crear('td', {}, [
+          crear('select', { 'data-pedido': p.id, clase: 'sel-estado' },
             ['abierto', 'preparando', 'listo', 'entregado'].map(function (e) {
-              return '<option value="' + e + '"' + (e === p.estado ? ' selected' : '') + '>' + e + '</option>';
-            }).join('') +
-            '</select></td>'
-          : '') +
-        '</tr>';
-    });
-
-    return html + '</tbody>';
+              return crear('option', { value: e, selected: e === p.estado, texto: e });
+            })),
+        ]));
+      }
+      return celdas;
+    }));
   }
 
   function cargarPedidos() {
     api('/pedidos').then(function (resp) {
       var pedidos = resp.data.pedidos || [];
-      $('#tabla-pedidos').innerHTML = tablaPedidos(pedidos, true);
-      $('#tabla-ultimos').innerHTML = tablaPedidos(pedidos.slice(0, 5), false);
+      pintar($('#tabla-pedidos'), tablaPedidos(pedidos, true));
+      pintar($('#tabla-ultimos'), tablaPedidos(pedidos.slice(0, 5), false));
     });
   }
 
@@ -193,22 +229,19 @@
     api('/productos').then(function (resp) {
       var productos = resp.data.productos || [];
       productosCache = {};
-      var html = '<thead><tr><th>#</th><th>Nombre</th><th>Tipo</th><th>Origen</th>' +
-        '<th class="num">Precio</th><th>Acciones</th></tr></thead><tbody>';
+      var encabezados = ['#', 'Nombre', 'Tipo', 'Origen', { texto: 'Precio', clase: 'num' }, 'Acciones'];
 
-      productos.forEach(function (p) {
+      pintar($('#tabla-productos'), tabla(encabezados, productos.map(function (p) {
         productosCache[p.id] = p;
-        html += '<tr>' +
-          '<td>' + raw(p.id) + '</td>' +
-          '<td>' + raw(p.nombre) + '</td>' +
-          '<td>' + raw(p.tipo) + '</td>' +
-          '<td>' + raw(p.variedad || '—') + '</td>' +
-          '<td class="num">' + money(p.precio) + '</td>' +
-          '<td><button class="link-danger" data-borrar="' + raw(p.id) + '">Borrar</button></td>' +
-          '</tr>';
-      });
-
-      $('#tabla-productos').innerHTML = html + '</tbody>';
+        return [
+          crear('td', { texto: p.id }),
+          crear('td', { texto: p.nombre }),
+          crear('td', { texto: p.tipo }),
+          crear('td', { texto: p.variedad || '—' }),
+          crear('td', { clase: 'num', texto: money(p.precio) }),
+          crear('td', {}, [crear('button', { clase: 'link-danger', 'data-borrar': p.id, texto: 'Borrar' })]),
+        ];
+      })));
     });
   }
 
@@ -295,16 +328,12 @@
       api('/reportes/ticket-promedio').then(function (t) {
         api('/reportes/mas-vendido').then(function (m) {
           var mas = m.data.producto;
-          var kpis = [
+          pintar($('#kpis-reportes'), kpis([
             { label: 'Facturación', value: money(f.data.facturado) },
             { label: 'Pedidos', value: f.data.pedidos },
             { label: 'Ticket promedio', value: money(t.data.promedio) },
-            { label: 'Más vendido', value: mas ? raw(mas.nombre) + ' (' + raw(mas.unidades) + ')' : '—' },
-          ];
-          $('#kpis-reportes').innerHTML = kpis.map(function (k) {
-            return '<div class="kpi"><div class="kpi-label">' + raw(k.label) + '</div>' +
-              '<div class="kpi-value">' + raw(k.value) + '</div></div>';
-          }).join('');
+            { label: 'Más vendido', value: mas ? mas.nombre + ' (' + mas.unidades + ')' : '—' },
+          ]));
         });
       });
     });
@@ -317,17 +346,19 @@
     api('/reportes/ventas-por-variedad?variedad=' + encodeURIComponent(variedad)).then(function (resp) {
       if (!resp.ok) {
         feedback(caja, 'Error: ' + (resp.data.error || 'desconocido'), false);
-        $('#tabla-ventas').innerHTML = '';
+        pintar($('#tabla-ventas'), []);
         return;
       }
       var ventas = resp.data.ventas || [];
-      var html = '<thead><tr><th>Origen</th><th>Producto</th><th class="num">Unidades</th>' +
-        '<th class="num">Total</th></tr></thead><tbody>';
-      ventas.forEach(function (v) {
-        html += '<tr><td>' + raw(v.variedad) + '</td><td>' + raw(v.nombre) + '</td>' +
-          '<td class="num">' + raw(v.unidades) + '</td><td class="num">' + money(v.total) + '</td></tr>';
-      });
-      $('#tabla-ventas').innerHTML = html + '</tbody>';
+      var encabezados = ['Origen', 'Producto', { texto: 'Unidades', clase: 'num' }, { texto: 'Total', clase: 'num' }];
+      pintar($('#tabla-ventas'), tabla(encabezados, ventas.map(function (v) {
+        return [
+          crear('td', { texto: v.variedad }),
+          crear('td', { texto: v.nombre }),
+          crear('td', { clase: 'num', texto: v.unidades }),
+          crear('td', { clase: 'num', texto: money(v.total) }),
+        ];
+      })));
       feedback(caja, 'Consulta realizada.', true);
     });
   }
@@ -336,21 +367,21 @@
   function cargarUsuarios() {
     api('/admin/usuarios').then(function (resp) {
       var usuarios = resp.data.usuarios || [];
-      var html = '<thead><tr><th>#</th><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Acciones</th></tr></thead><tbody>';
-      usuarios.forEach(function (u) {
-        html += '<tr>' +
-          '<td>' + raw(u.id) + '</td>' +
-          '<td>' + raw(u.username) + '</td>' +
-          '<td>' + raw(u.nombre) + '</td>' +
-          '<td><span class="badge' + (u.rol === 'admin' ? ' badge-admin' : '') + '">' + raw(u.rol) + '</span></td>' +
-          '<td><select data-usuario="' + raw(u.id) + '" class="sel-rol">' +
-            ['cliente', 'mozo', 'barista', 'admin'].map(function (r) {
-              return '<option value="' + r + '"' + (r === u.rol ? ' selected' : '') + '>' + r + '</option>';
-            }).join('') +
-            '</select></td>' +
-          '</tr>';
-      });
-      $('#tabla-usuarios').innerHTML = html + '</tbody>';
+      var encabezados = ['#', 'Usuario', 'Nombre', 'Rol', 'Acciones'];
+      pintar($('#tabla-usuarios'), tabla(encabezados, usuarios.map(function (u) {
+        return [
+          crear('td', { texto: u.id }),
+          crear('td', { texto: u.username }),
+          crear('td', { texto: u.nombre }),
+          crear('td', {}, [crear('span', { clase: 'badge' + (u.rol === 'admin' ? ' badge-admin' : ''), texto: u.rol })]),
+          crear('td', {}, [
+            crear('select', { 'data-usuario': u.id, clase: 'sel-rol' },
+              ['cliente', 'mozo', 'barista', 'admin'].map(function (r) {
+                return crear('option', { value: r, selected: r === u.rol, texto: r });
+              })),
+          ]),
+        ];
+      })));
     });
   }
 
