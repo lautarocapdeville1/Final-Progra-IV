@@ -1,6 +1,7 @@
 import type { ZodType, ZodTypeDef } from 'zod';
 import { z } from 'zod';
 
+import { LARGO_MAX_CONTRASENA, LARGO_MAX_USUARIO } from '../validacion';
 import { errorEntrada } from './errores';
 
 /**
@@ -77,4 +78,12 @@ export const esquemaResena = z.object({
     .max(500, MENSAJE_RESENA)
     .refine((texto) => texto.trim().length > 0, MENSAJE_RESENA),
   puntaje: z.number().int(MENSAJE_PUNTAJE).min(1, MENSAJE_PUNTAJE).max(5, MENSAJE_PUNTAJE),
+});
+
+const MENSAJE_CREDENCIALES = 'Falta usuario o contraseña.';
+
+/** Mismos límites que el login REST del TP4 (src/validacion.ts). */
+export const esquemaCredenciales = z.object({
+  usuario: z.string().min(1, MENSAJE_CREDENCIALES).max(LARGO_MAX_USUARIO, MENSAJE_CREDENCIALES),
+  contrasena: z.string().min(1, MENSAJE_CREDENCIALES).max(LARGO_MAX_CONTRASENA, MENSAJE_CREDENCIALES),
 });
