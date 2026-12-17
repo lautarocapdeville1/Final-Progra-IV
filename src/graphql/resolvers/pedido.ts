@@ -1,12 +1,13 @@
 import * as catalogo from '../../services/catalogo.service';
 import * as mesas from '../../services/mesas.service';
 import * as pedidos from '../../services/pedidos.service';
-import { deNegocio } from '../errores';
+import { deNegocio, noEncontrado } from '../errores';
 import type { Resolvers } from '../generated/tipos';
-import { esquemaNuevoPedido, validar } from '../validacion';
+import { esquemaNuevoPedido, idEntero, validar } from '../validacion';
 
 /**
- * F4 · crearPedido, y los resolvers de Pedido e ItemPedido.
+ * F4 · crearPedido, F5 · pedido(id) público, y los resolvers de Pedido e
+ * ItemPedido.
  *
  * El total y los subtotales los calcula el servidor (pedidos.service con
  * calcularPrecio); acá sólo se convierten los NUMERIC de la base a enteros.
@@ -18,6 +19,16 @@ export const resolversPedido: Resolvers = {
     LISTO: 'listo',
     ENTREGADO: 'entregado',
     CANCELADO: 'cancelado',
+  },
+
+  Query: {
+    // Público: conocer el id alcanza para seguir el pedido (F5).
+    pedido: async (_padre, { id }) => {
+      const numero = idEntero(id);
+      const pedido = numero === null ? null : await pedidos.obtener(numero);
+      if (!pedido) throw noEncontrado('El pedido no existe.');
+      return pedido;
+    },
   },
 
   Mutation: {

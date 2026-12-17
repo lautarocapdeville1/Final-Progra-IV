@@ -225,3 +225,9 @@ export async function itemsDe(pedidoId: number): Promise<PedidoItem[]> {
   );
   return rows;
 }
+
+/** Devuelve un pedido por id, o null. */
+export async function obtener(id: number): Promise<Pedido | null> {
+  const { rows } = await db.query<Pedido>('SELECT * FROM pedidos WHERE id = $1', [id]);
+  return rows[0] ?? null;
+}
