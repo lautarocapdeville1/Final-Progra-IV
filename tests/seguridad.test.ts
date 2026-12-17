@@ -311,6 +311,25 @@ describe('Seguridad · CSRF', () => {
     await prepararBase();
   });
 
+  test('cada script del front que cambia datos manda el token anti-CSRF', () => {
+    const dir = path.join(__dirname, '..', 'src', 'public', 'js');
+    const sinToken = fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith('.js'))
+      .filter((archivo) => {
+        const contenido = fs.readFileSync(path.join(dir, archivo), 'utf8');
+        const cambiaDatos = /method:\s*'(POST|PUT|PATCH|DELETE)'/.test(contenido);
+        const mandaToken = /X-CSRF-Token/.test(contenido) && /\/csrf-token/.test(contenido);
+        return cambiaDatos && !mandaToken;
+      });
+
+    assert.deepEqual(
+      sinToken,
+      [],
+      `Estos scripts hacen POST/PUT/PATCH/DELETE sin el token anti-CSRF (con sesión, el servidor los rechaza con 403): ${sinToken.join(', ')}`
+    );
+  });
+
   after(async () => {
     await limpiarDatosDePrueba();
   });
