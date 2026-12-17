@@ -7,6 +7,7 @@ import {
   obtenerSesion,
 } from '../middleware/sesion';
 import { rateLimitLogin } from '../seguridad/rateLimitLogin';
+import { validarCredenciales } from '../validacion';
 
 const router = express.Router();
 
@@ -19,16 +20,12 @@ const router = express.Router();
  */
 router.post('/login', async (req, res, next) => {
   try {
-    const { username, password } = req.body || {};
-
     // Validar tipo y largo: evita objetos/arrays raros y entradas gigantes
-    if (
-      typeof username !== 'string' || typeof password !== 'string' ||
-      !username || !password ||
-      username.length > 50 || password.length > 100
-    ) {
+    const credenciales = validarCredenciales(req.body);
+    if (!credenciales) {
       return res.status(400).json({ error: 'Falta usuario o contraseña.' });
     }
+    const { username, password } = credenciales;
 
     const ip = req.ip ?? 'desconocida';
     const limite = rateLimitLogin.consultar(ip, username);
