@@ -260,6 +260,18 @@ describe('Seguridad · Cross-Site Scripting', () => {
     );
   });
 
+  test('una ruta inexistente NO refleja la URL pedida en el mensaje de error', async () => {
+    const payload = '<img src=x onerror=alert(1)>';
+    const res = await agente().get(`/api/no-existe/${encodeURIComponent(payload)}`);
+    const texto = cuerpo(res);
+
+    assert.equal(res.status, 404);
+    assert.ok(
+      !/no-existe|img|onerror/i.test(texto),
+      `El 404 devuelve la URL que mandó el cliente (XSS reflejado): ${texto}`
+    );
+  });
+
   test('el login NO devuelve HTML sin escapar en el mensaje de error', async () => {
     const res = await login(agente(), '<img src=x onerror=alert(1)>', 'x');
     const texto = cuerpo(res);
