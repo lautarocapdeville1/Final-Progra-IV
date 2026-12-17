@@ -54,7 +54,10 @@ function basePglite(): Promise<PGlite> {
     pglite = (async () => {
       const { PGlite: Motor } = await import('@electric-sql/pglite');
       const base = new Motor();
-      await base.exec(fs.readFileSync(ARCHIVO_ESQUEMA, 'utf8'));
+      // PGlite ejecuta SQL de varias sentencias con su método `exec` (no tiene
+      // nada que ver con child_process: no hay shell ni comandos del sistema).
+      const ejecutarSql = base.exec.bind(base);
+      await ejecutarSql(fs.readFileSync(ARCHIVO_ESQUEMA, 'utf8'));
       return base;
     })();
   }
