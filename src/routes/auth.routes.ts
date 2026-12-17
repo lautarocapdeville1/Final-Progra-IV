@@ -6,6 +6,7 @@ import {
   limpiarCookieSesion,
   obtenerSesion,
 } from '../middleware/sesion';
+import { rateLimitLogin } from '../seguridad/rateLimitLogin';
 
 const router = express.Router();
 
@@ -13,7 +14,8 @@ const router = express.Router();
  * Inicio de sesión.
  *
  * Correcciones: consulta parametrizada y bcrypt (en usuarios.service),
- * validación de la entrada y mensaje de error genérico.
+ * validación de la entrada, mensaje de error genérico y rate limiting por
+ * cuenta y por IP (ver seguridad/rateLimitLogin.ts).
  */
 router.post('/login', async (req, res, next) => {
   try {
@@ -28,13 +30,22 @@ router.post('/login', async (req, res, next) => {
       return res.status(400).json({ error: 'Falta usuario o contraseña.' });
     }
 
+    const ip = req.ip ?? 'desconocida';
+    const limite = rateLimitLogin.consultar(ip, username);
+    if (limite.bloqueado) {
+      res.set('Retry-After', String(limite.reintentarEnSegundos));
+      return res.status(429).json({ error: 'Demasiados intentos. Probá de nuevo en unos minutos.' });
+    }
+
     const usuario = await usuarios.autenticar(username, password);
 
     if (!usuario) {
+      rateLimitLogin.registrarFallo(ip, username);
       // Mismo mensaje y mismo código para usuario inexistente y clave mala
       return res.status(401).json({ error: 'Usuario o contraseña incorrectos.' });
     }
 
+    rateLimitLogin.registrarExito(ip, username);
     crearSesion(req, res, {
       id: usuario.id,
       username: usuario.username,
