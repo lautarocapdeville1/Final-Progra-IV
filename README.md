@@ -24,6 +24,21 @@ La API pasa de REST a GraphQL en **`POST /graphql`** (Apollo Server 4 sobre el E
 | Especificaciones (OpenSpec) | `openspec/specs/` y `openspec/changes/archive/` |
 | Reglas para agentes de IA | `AGENTS.md` |
 
+### Herramienta de SDD: OpenSpec
+
+El grupo eligió **[OpenSpec](https://github.com/Fission-AI/OpenSpec)** como única herramienta de SDD para todo el TP. Cada funcionalidad (F1 a F10) y cada falla de seguridad (25 a 32) se especifica antes del código:
+
+1. `spec:` el cambio en `openspec/changes/<cambio>/` (`proposal.md`, `design.md`, `tasks.md` y la spec con criterios CA-n en formato Dado/Cuando/Entonces), revisado y aprobado en un PR.
+2. `test: … (rojo)` con un test por criterio, nombrado con su CA.
+3. `feat: … (verde)` con la implementación.
+4. `openspec archive <cambio>`: el cambio pasa a `openspec/changes/archive/` y su spec a `openspec/specs/`.
+
+```bash
+npm install -g @fission-ai/openspec
+openspec list --specs            # capacidades especificadas
+openspec validate --all --strict # valida todas las specs
+```
+
 > **Importante después de actualizar:** el esquema de la base suma la tabla `mesas` y la columna `pedidos.mesa_id`. Como `docker/initdb` sólo corre con el volumen vacío, hay que recrear la base una vez: `docker compose down -v && docker compose up -d --build`.
 
 ### Tests
