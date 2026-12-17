@@ -11,6 +11,7 @@ import comentariosRoutes from './routes/comentarios.routes';
 import adminRoutes from './routes/admin.routes';
 import debugRoutes from './routes/debug.routes';
 import helmet from 'helmet';
+import { middlewareGraphql } from './graphql/servidor';
 
 
 const app = express();
@@ -38,6 +39,16 @@ app.use('/uploads', express.static(config.uploadsDir));
 
 // Sitio web estático
 app.use(express.static(path.join(__dirname, 'public')));
+
+// --- GraphQL ----------------------------------------------------------------
+// Toda la API vive en POST /graphql. Cualquier otro método responde 405: así
+// una mutación nunca se puede disparar con un GET (un link o una imagen).
+app.post('/graphql', middlewareGraphql());
+app.all('/graphql', (req, res) => {
+  res.set('Allow', 'POST').status(405).json({
+    errors: [{ message: 'Usá POST /graphql.', extensions: { code: 'METHOD_NOT_ALLOWED' } }],
+  });
+});
 
 // --- API --------------------------------------------------------------------
 app.get('/api/salud', (req, res) => {
