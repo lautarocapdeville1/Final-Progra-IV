@@ -4,13 +4,14 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 
 import * as db from '../../src/db';
+import type { Contexto } from '../../src/graphql/contexto';
 import { crearServidor } from '../../src/graphql/servidor';
 import { inicializarBase } from '../../src/inicializar';
 import { codigo, contextoAnonimo, ejecutar } from '../helpers/graphql';
 
 const servidor = crearServidor();
 
-const cliente = {
+const cliente: Contexto = {
   ...contextoAnonimo(),
   usuario: { id: 4, username: 'cliente', rol: 'cliente' as const, nombre: 'Cliente' },
 };
@@ -28,7 +29,7 @@ interface ResenaResp {
   creadaEn: string;
 }
 
-function crear(texto: string, puntaje: number, contexto = cliente) {
+function crear(texto: string, puntaje: number, contexto: Contexto = cliente) {
   return ejecutar<{ crearResena: ResenaResp }>(servidor, CREAR, { texto, puntaje }, contexto);
 }
 
