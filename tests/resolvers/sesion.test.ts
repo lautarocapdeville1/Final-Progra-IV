@@ -88,22 +88,35 @@ describe('F8 · límite de intentos por login', () => {
     expect(res.errors?.[0].message).toBe('Demasiados intentos. Probá de nuevo en unos minutos.');
   });
 
-  test('CA-6: los alias de una misma operación no esquivan el límite', async () => {
+  test('CA-6: los alias se cortan en el primer login fallido y ese intento cuenta', async () => {
     const alias = Array.from({ length: 8 }, (_, i) => `l${i}: login(usuario: "mozo", contrasena: "mala-${i}") { id }`);
 
     const res = await ejecutar(servidor, `mutation MuchosLogins { ${alias.join('\n')} }`);
-    const codigos = (res.errors ?? []).map((e) => [e.path?.[0], e.extensions?.code]);
 
-    expect(codigos).toEqual([
-      ['l0', 'UNAUTHENTICATED'],
-      ['l1', 'UNAUTHENTICATED'],
-      ['l2', 'UNAUTHENTICATED'],
-      ['l3', 'UNAUTHENTICATED'],
-      ['l4', 'UNAUTHENTICATED'],
-      ['l5', 'TOO_MANY_REQUESTS'],
-      ['l6', 'TOO_MANY_REQUESTS'],
-      ['l7', 'TOO_MANY_REQUESTS'],
-    ]);
+    expect(res.data).toBeNull();
+    expect((res.errors ?? []).map((e) => [e.path?.[0], e.extensions?.code])).toEqual([['l0', 'UNAUTHENTICATED']]);
+
+    // Se contó un intento: con 4 fallos más la cuenta queda bloqueada.
+    for (let i = 0; i < 4; i++) await login('mozo', `otra-${i}`);
+    expect(codigo(await login('mozo', 'mozo123'))).toBe('TOO_MANY_REQUESTS');
+  });
+
+  test('CA-6b: una cuenta bloqueada sigue bloqueada aunque se usen alias', async () => {
+    for (let i = 0; i < 5; i++) await login('mozo', `mala-${i}`);
+    const contexto = contextoAnonimo();
+
+    const res = await ejecutar(
+      servidor,
+      `mutation MuchosLogins {
+        a: login(usuario: "mozo", contrasena: "mala") { id }
+        b: login(usuario: "mozo", contrasena: "mozo123") { id }
+      }`,
+      {},
+      contexto
+    );
+
+    expect((res.errors ?? []).map((e) => [e.path?.[0], e.extensions?.code])).toEqual([['a', 'TOO_MANY_REQUESTS']]);
+    expect(contexto.registro.iniciadas).toEqual([]);
   });
 });
 
