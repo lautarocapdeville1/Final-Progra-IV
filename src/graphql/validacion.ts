@@ -65,3 +65,16 @@ export const esquemaNuevoPedido = z.object({
     .min(1, MENSAJE_ITEMS)
     .max(20, MENSAJE_ITEMS),
 });
+
+const MENSAJE_RESENA = 'La reseña debe tener entre 1 y 500 caracteres.';
+const MENSAJE_PUNTAJE = 'El puntaje debe estar entre 1 y 5.';
+
+export const esquemaResena = z.object({
+  // Se valida, pero NO se modifica: el texto se guarda tal cual.
+  texto: z
+    .string()
+    .min(1, MENSAJE_RESENA)
+    .max(500, MENSAJE_RESENA)
+    .refine((texto) => texto.trim().length > 0, MENSAJE_RESENA),
+  puntaje: z.number().int(MENSAJE_PUNTAJE).min(1, MENSAJE_PUNTAJE).max(5, MENSAJE_PUNTAJE),
+});
