@@ -7,6 +7,7 @@ import {
   obtenerSesion,
 } from '../middleware/sesion';
 import type { UsuarioSesion } from '../tipos';
+import { crearLoaders, type Loaders } from './loaders';
 
 /**
  * Contexto de cada operación GraphQL: lo reciben todos los resolvers.
@@ -25,6 +26,8 @@ export interface Contexto {
   /** IP de la petición (la usa el límite de intentos de login). */
   ip: string;
   sesion: ManejoSesion;
+  /** Loaders de DataLoader de ESTA petición (F10). */
+  loaders: Loaders;
 }
 
 export async function crearContexto({ req, res }: { req: Request; res: Response }): Promise<Contexto> {
@@ -33,6 +36,7 @@ export async function crearContexto({ req, res }: { req: Request; res: Response 
   return {
     usuario: sesion ? sesion.usuario : null,
     ip: req.ip ?? 'desconocida',
+    loaders: crearLoaders(),
     sesion: {
       iniciar: (usuario) => {
         crearSesion(req, res, usuario);

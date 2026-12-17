@@ -1,5 +1,3 @@
-import * as catalogo from '../../services/catalogo.service';
-import * as mesas from '../../services/mesas.service';
 import * as pedidos from '../../services/pedidos.service';
 import { PERSONAL, exigirRol } from '../autorizacion';
 import { deNegocio, noEncontrado } from '../errores';
@@ -53,16 +51,17 @@ export const resolversPedido: Resolvers = {
     },
   },
 
+  // Relaciones con DataLoader (F10): una consulta por nivel, no por objeto.
   Pedido: {
-    mesa: (pedido) => (pedido.mesa_id === null ? null : mesas.obtener(pedido.mesa_id)),
-    items: (pedido) => pedidos.itemsDe(pedido.id),
+    mesa: (pedido, _argumentos, { loaders }) => (pedido.mesa_id === null ? null : loaders.mesa.load(pedido.mesa_id)),
+    items: (pedido, _argumentos, { loaders }) => loaders.itemsDePedido.load(pedido.id),
     total: (pedido) => Math.round(Number(pedido.total)),
     creadoEn: (pedido) => new Date(pedido.creado_en).toISOString(),
   },
 
   ItemPedido: {
-    producto: async (item) => {
-      const [producto] = await catalogo.obtenerVarios([item.producto_id]);
+    producto: async (item, _argumentos, { loaders }) => {
+      const producto = await loaders.producto.load(item.producto_id);
       if (!producto) throw new Error(`Ítem ${item.id} sin producto`);
       return producto;
     },

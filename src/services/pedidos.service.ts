@@ -298,3 +298,34 @@ export async function cambiarEstadoPedido(id: number, estado: EstadoPedido): Pro
   if (!rows[0]) throw rechazo;
   return rows[0];
 }
+
+/* ----------------------------------------------------------------------------
+ * Consultas por lote (F10, DataLoader)
+ * -------------------------------------------------------------------------- */
+
+/** Ítems de varios pedidos en UNA consulta, en el orden en que se cargaron. */
+export async function itemsDeVarios(pedidoIds: readonly number[]): Promise<PedidoItem[]> {
+  if (pedidoIds.length === 0) return [];
+  const { rows } = await db.query<PedidoItem>(
+    `SELECT pi.*, pr.nombre AS producto_nombre
+       FROM pedido_items pi
+       JOIN productos pr ON pr.id = pi.producto_id
+      WHERE pi.pedido_id = ANY($1::int[])
+      ORDER BY pi.id`,
+    [[...pedidoIds]]
+  );
+  return rows;
+}
+
+/** Pedidos de varias mesas (con un estado opcional) en UNA consulta. */
+export async function listarDeMesas(mesaIds: readonly number[], estado: EstadoPedido | null): Promise<Pedido[]> {
+  if (mesaIds.length === 0) return [];
+  const { rows } = await db.query<Pedido>(
+    `SELECT * FROM pedidos
+      WHERE mesa_id = ANY($1::int[])
+        AND ($2::text IS NULL OR estado = $2)
+      ORDER BY creado_en, id`,
+    [[...mesaIds], estado]
+  );
+  return rows;
+}

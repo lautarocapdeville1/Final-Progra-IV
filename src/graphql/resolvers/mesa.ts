@@ -1,4 +1,3 @@
-import * as pedidos from '../../services/pedidos.service';
 import { PERSONAL, exigirRol } from '../autorizacion';
 import type { Resolvers } from '../generated/tipos';
 
@@ -12,8 +11,9 @@ import type { Resolvers } from '../generated/tipos';
 export const resolversMesa: Resolvers = {
   Mesa: {
     pedidos: (mesa, { estado }, contexto) => {
+      // Primero el rol: un anónimo no llega a disparar la consulta.
       exigirRol(contexto, PERSONAL);
-      return pedidos.listarPedidos({ mesaId: mesa.id, estado });
+      return contexto.loaders.pedidosDeMesa.load({ mesaId: mesa.id, estado: estado ?? null });
     },
   },
 };
