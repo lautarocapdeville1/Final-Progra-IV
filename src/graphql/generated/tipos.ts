@@ -1,6 +1,7 @@
 /* Archivo generado por GraphQL Code Generator (npm run codegen). No editar a mano. */
 import type { GraphQLResolveInfo } from 'graphql';
 import type { ProductoConPrecio as ProductoConPrecioFila, Variedad as VariedadFila, Pedido as PedidoFila, PedidoItem as PedidoItemFila, Mesa as MesaFila, Comentario as ComentarioFila, UsuarioSesion as UsuarioSesionFila } from '../../tipos';
+import type { ReporteOrigen as ReporteOrigenFila } from '../../services/reportes.service';
 import type { Contexto } from '../contexto';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
@@ -309,7 +310,7 @@ export type ResolversTypes = ResolversObject<{
   Pedido: ResolverTypeWrapper<PedidoFila>;
   Producto: ResolverTypeWrapper<ProductoConPrecioFila>;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
-  ReporteOrigen: ResolverTypeWrapper<ReporteOrigen>;
+  ReporteOrigen: ResolverTypeWrapper<ReporteOrigenFila>;
   Resena: ResolverTypeWrapper<ComentarioFila>;
   Rol: Rol;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
@@ -332,7 +333,7 @@ export type ResolversParentTypes = ResolversObject<{
   Pedido: PedidoFila;
   Producto: ProductoConPrecioFila;
   Query: Record<PropertyKey, never>;
-  ReporteOrigen: ReporteOrigen;
+  ReporteOrigen: ReporteOrigenFila;
   Resena: ComentarioFila;
   String: Scalars['String']['output'];
   Usuario: UsuarioSesionFila;

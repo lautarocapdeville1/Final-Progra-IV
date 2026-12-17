@@ -87,3 +87,23 @@ export const esquemaCredenciales = z.object({
   usuario: z.string().min(1, MENSAJE_CREDENCIALES).max(LARGO_MAX_USUARIO, MENSAJE_CREDENCIALES),
   contrasena: z.string().min(1, MENSAJE_CREDENCIALES).max(LARGO_MAX_CONTRASENA, MENSAJE_CREDENCIALES),
 });
+
+const MENSAJE_FECHA = 'Las fechas tienen que tener el formato AAAA-MM-DD.';
+
+/** Fecha AAAA-MM-DD que existe en el calendario (2026-02-30 no). */
+const fecha = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, MENSAJE_FECHA)
+  .refine((texto) => {
+    const valor = new Date(`${texto}T00:00:00Z`);
+    return !Number.isNaN(valor.getTime()) && valor.toISOString().startsWith(texto);
+  }, MENSAJE_FECHA);
+
+export const esquemaReporte = z
+  .object({
+    desde: fecha.nullish().transform((valor) => valor ?? null),
+    hasta: fecha.nullish().transform((valor) => valor ?? null),
+  })
+  .refine(({ desde, hasta }) => desde === null || hasta === null || desde <= hasta, {
+    message: 'La fecha desde no puede ser posterior a hasta.',
+  });

@@ -39,6 +39,7 @@ const config: CodegenConfig = {
           Mesa: '../../tipos#Mesa',
           Resena: '../../tipos#Comentario',
           Usuario: '../../tipos#UsuarioSesion',
+          ReporteOrigen: '../../services/reportes.service#ReporteOrigen',
         },
         enumValues: {
           TipoProducto: { EXPRESO: 'espresso', FILTRADO: 'filtrado', PASTELERIA: 'pasteleria' },

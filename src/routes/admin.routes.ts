@@ -10,6 +10,7 @@ import * as usuarios from '../services/usuarios.service';
 import { requiereSesion, requiereRol } from '../middleware/auth';
 import type { Rol, Usuario } from '../tipos';
 
+import { HOSTS_PERMITIDOS } from '../services/conexion.service';
 const router = express.Router();
 
 /**
@@ -162,8 +163,8 @@ router.post('/cambiar-contrasena', async (req, res, next) => {
  * shell.
  * -----------------------------------------------------------------------------
  */
-// Lista blanca: sólo se puede probar la conexión contra estos hosts.
-const HOSTS_PERMITIDOS = ['proveedor.origen.com', 'db', '127.0.0.1'];
+// Lista blanca: sólo se puede probar la conexión contra estos hosts. Es la
+// misma que usa la API GraphQL (src/services/conexion.service.ts).
 
 router.post('/probar-conexion', (req, res) => {
   const { host } = req.body || {};
