@@ -25,8 +25,8 @@ rules:
     - Indicar la funcionalidad del TP (F1 a F10) o la falla (25 a 32) que cubre el cambio.
     - Decir explícitamente qué queda fuera de alcance.
   specs:
-    - Cada escenario es un criterio de aceptación numerado (CA-1, CA-2…) y se titula "#### Scenario: CA-n <resumen>".
-    - Cada escenario se escribe con viñetas **DADO**, **CUANDO** y **ENTONCES** (equivalen a GIVEN/WHEN/THEN).
+    - "Cada escenario es un criterio de aceptación numerado (CA-1, CA-2…) y se titula '#### Scenario: CA-n <resumen>'."
+    - "Cada escenario se escribe con viñetas **DADO (GIVEN)**, **CUANDO (WHEN)** y **ENTONCES (THEN)**, el formato Dado/Cuando/Entonces de la consigna con la palabra clave de OpenSpec entre paréntesis."
     - Incluir el fragmento de SDL que el cambio agrega o modifica.
     - Incluir los casos de error con su extensions.code.
   design:
