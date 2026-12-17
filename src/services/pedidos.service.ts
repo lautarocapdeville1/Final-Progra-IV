@@ -265,20 +265,14 @@ export function transicionValida(desde: EstadoPedido, hasta: EstadoPedido): bool
 
 /** Lista pedidos con filtros opcionales, del más viejo al más nuevo (orden de cola). */
 export async function listarPedidos(filtros: { mesaId?: number | null; estado?: EstadoPedido | null }): Promise<Pedido[]> {
-  const condiciones: string[] = [];
-  const valores: unknown[] = [];
-
-  if (filtros.mesaId != null) {
-    valores.push(filtros.mesaId);
-    condiciones.push(`mesa_id = $${valores.length}`);
-  }
-  if (filtros.estado != null) {
-    valores.push(filtros.estado);
-    condiciones.push(`estado = $${valores.length}`);
-  }
-
-  const donde = condiciones.length > 0 ? ` WHERE ${condiciones.join(' AND ')}` : '';
-  const { rows } = await db.query<Pedido>(`SELECT * FROM pedidos${donde} ORDER BY creado_en, id`, valores);
+  // Texto SQL fijo: cada filtro es un parámetro que, si viene null, no filtra.
+  const { rows } = await db.query<Pedido>(
+    `SELECT * FROM pedidos
+      WHERE ($1::int IS NULL OR mesa_id = $1)
+        AND ($2::text IS NULL OR estado = $2)
+      ORDER BY creado_en, id`,
+    [filtros.mesaId ?? null, filtros.estado ?? null]
+  );
   return rows;
 }
 
