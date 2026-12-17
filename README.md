@@ -12,6 +12,44 @@ que los alumnos tienen que encontrar, observar, explicar y corregir.
 
 ---
 
+## TP final · API GraphQL
+
+La API pasa de REST a GraphQL en **`POST /graphql`** (Apollo Server 4 sobre el Express del TP4). Mientras se migra el front, las rutas REST del TP4 siguen funcionando.
+
+| Qué | Dónde |
+|---|---|
+| Esquema (única fuente de verdad) | `src/graphql/schema.graphql` |
+| Resolvers (uno por tipo) | `src/graphql/resolvers/` |
+| Contexto, loaders, seguridad | `src/graphql/contexto.ts`, `loaders.ts`, `seguridad.ts` |
+| Especificaciones (OpenSpec) | `openspec/specs/` y `openspec/changes/archive/` |
+| Reglas para agentes de IA | `AGENTS.md` |
+
+> **Importante después de actualizar:** el esquema de la base suma la tabla `mesas` y la columna `pedidos.mesa_id`. Como `docker/initdb` sólo corre con el volumen vacío, hay que recrear la base una vez: `docker compose down -v && docker compose up -d --build`.
+
+### Tests
+
+| Comando | Qué corre | ¿Docker? |
+|---|---|---|
+| `npm test` | Vitest: unitarios, resolvers (`executeOperation`) e integración HTTP (Supertest). La base es PGlite en memoria | No |
+| `npm run test:rest` | Tests funcionales REST del TP4 (node:test), hasta que se migren | Sí (Postgres) |
+| `npm run test:seguridad` | Batería de seguridad del TP4 | Sí (Postgres) |
+| `npm run check:security` | Checklist estático de seguridad | No |
+| `npm run codegen` / `codegen:check` | Regenera / verifica los tipos generados desde el esquema | No |
+
+### Ejemplo: el pedido del TP3
+
+```graphql
+mutation CrearPedido($input: NuevoPedidoInput!) {
+  crearPedido(input: $input) { id estado total mesa { numero } }
+}
+```
+
+Variables: `{ "input": { "mesaId": 4, "items": [ { "productoId": "5", "cantidad": 2 }, { "productoId": "19", "cantidad": 1 } ] } }` → `total: 17220`.
+
+Con `NODE_ENV=test` existen además las mutaciones `resetear` y `sembrar` (`src/graphql/schema.test.graphql`) para que los E2E arranquen siempre con los mismos datos.
+
+---
+
 ## 1. Levantar el proyecto
 
 Requisitos: **Docker Desktop** (o Docker Engine + Compose v2).
