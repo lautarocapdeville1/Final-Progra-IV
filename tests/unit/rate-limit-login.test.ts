@@ -5,10 +5,10 @@
  * sirve igual para la ruta REST y para el resolver de GraphQL, donde una sola
  * petición puede traer muchos `login` con alias.
  */
-import { test, describe } from 'node:test';
+import { describe, test } from 'vitest';
 import assert from 'node:assert/strict';
 
-import { crearRateLimitLogin } from '../src/seguridad/rateLimitLogin';
+import { crearRateLimitLogin } from '../../src/seguridad/rateLimitLogin';
 
 /** Reloj falso para poder "adelantar" el tiempo en los tests. */
 function relojFalso(inicio = 1_000_000) {

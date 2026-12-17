@@ -1,10 +1,10 @@
 /**
  * Tests unitarios de las funciones de validación de entrada (servidor).
  */
-import { test, describe } from 'node:test';
+import { describe, test } from 'vitest';
 import assert from 'node:assert/strict';
 
-import { esEnteroEnRango, esTextoValido, validarCredenciales } from '../src/validacion';
+import { esEnteroEnRango, esTextoValido, validarCredenciales } from '../../src/validacion';
 
 describe('validacion · esTextoValido', () => {
   test('acepta un texto dentro del largo permitido', () => {
