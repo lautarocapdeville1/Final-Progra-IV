@@ -21,7 +21,9 @@ describe('F1 · formatError', () => {
 
     expect(resultado.message).toBe('Error interno del servidor.');
     expect(resultado.extensions).toEqual({ code: 'INTERNAL_SERVER_ERROR' });
-    expect(JSON.stringify(resultado)).not.toMatch(/relation|usuarios"|stacktrace|db\.ts/);
+    expect(resultado.path).toEqual(['usuarios']);
+    expect(resultado.message).not.toMatch(/relation|does not exist/);
+    expect(JSON.stringify(resultado)).not.toMatch(/relation|stacktrace|db\.ts/);
   });
 
   test('CA-7: un error sin código también se trata como no previsto', () => {
