@@ -39,3 +39,29 @@ export const esquemaFiltroProductos = z.object({
   texto: z.string().max(100, 'El texto de búsqueda no puede superar los 100 caracteres.').nullish(),
   precioMax: z.number().int().min(0, 'El precio máximo no puede ser negativo.').nullish(),
 });
+
+const MENSAJE_CANTIDAD = 'La cantidad debe estar entre 1 y 20';
+const MENSAJE_ITEMS = 'El pedido debe tener entre 1 y 20 ítems.';
+const MENSAJE_PRODUCTO = 'Uno de los productos no existe.';
+
+export const esquemaNuevoPedido = z.object({
+  mesaId: z.number().int().positive('La mesa no existe.').nullish().transform((mesa) => mesa ?? null),
+  items: z
+    .array(
+      z.object({
+        productoId: z
+          .union([z.string(), z.number()])
+          .transform((id, ctx) => {
+            const numero = idEntero(id);
+            if (numero === null) {
+              ctx.addIssue({ code: z.ZodIssueCode.custom, message: MENSAJE_PRODUCTO });
+              return z.NEVER;
+            }
+            return numero;
+          }),
+        cantidad: z.number().int(MENSAJE_CANTIDAD).min(1, MENSAJE_CANTIDAD).max(20, MENSAJE_CANTIDAD),
+      })
+    )
+    .min(1, MENSAJE_ITEMS)
+    .max(20, MENSAJE_ITEMS),
+});

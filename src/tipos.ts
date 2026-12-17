@@ -75,9 +75,12 @@ export type EstadoPedido = 'abierto' | 'preparando' | 'listo' | 'entregado' | 'c
 /** Fila de la tabla `pedidos`. */
 export interface Pedido {
   id: number;
+  /** Mesa del pedido (null = para retirar en la barra). */
+  mesa_id: number | null;
+  /** Texto libre de la API REST del TP4. */
   mesa: string | null;
   cliente: string | null;
-  estado: string;
+  estado: EstadoPedido;
   total: Numerico;
   creado_en: Date;
 }

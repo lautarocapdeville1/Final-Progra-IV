@@ -1,5 +1,8 @@
 import * as db from '../db';
 import { calcularPrecio } from '../catalogo';
+import * as catalogo from './catalogo.service';
+import { ErrorDeNegocio } from './errores';
+import * as mesas from './mesas.service';
 import type { Pedido, PedidoConItems, PedidoItem, Producto } from '../tipos';
 
 /** Un renglón del pedido, tal como llega en el cuerpo de la petición. */
@@ -157,4 +160,68 @@ export async function cambiarEstado(id: Id, estado: string): Promise<Pedido | nu
     [estado, id]
   );
   return rows[0] || null;
+}
+
+/* ============================================================================
+ * API GraphQL
+ * ========================================================================== */
+
+/** Pedido nuevo de la API GraphQL: mesa opcional (null = retirar en la barra). */
+export interface NuevoPedidoGraphql {
+  mesaId: number | null;
+  items: ItemPedido[];
+}
+
+/**
+ * Crea un pedido en estado PENDIENTE ('abierto').
+ *
+ * Todas las verificaciones (mesa y productos) se hacen ANTES de escribir: un
+ * pedido rechazado no deja nada guardado. El precio de cada ítem sale de
+ * calcularPrecio(); el cliente nunca lo manda.
+ */
+export async function crearPedido({ mesaId, items }: NuevoPedidoGraphql): Promise<Pedido> {
+  if (mesaId !== null && !(await mesas.obtener(mesaId))) {
+    throw new ErrorDeNegocio('entrada', 'La mesa no existe.');
+  }
+
+  const ids = [...new Set(items.map((item) => item.productoId))];
+  const productos = new Map((await catalogo.obtenerVarios(ids)).filter((p) => p.activo).map((p) => [p.id, p]));
+  if (productos.size !== ids.length) {
+    throw new ErrorDeNegocio('entrada', 'Uno de los productos no existe.');
+  }
+
+  const filas = items.map((item) => {
+    const producto = productos.get(item.productoId);
+    if (!producto) throw new ErrorDeNegocio('entrada', 'Uno de los productos no existe.');
+    return { productoId: producto.id, cantidad: item.cantidad, precioUnitario: producto.precio };
+  });
+  const total = filas.reduce((acumulado, fila) => acumulado + fila.precioUnitario * fila.cantidad, 0);
+
+  const { rows } = await db.query<Pedido>(
+    "INSERT INTO pedidos (mesa_id, estado, total) VALUES ($1, 'abierto', $2) RETURNING *",
+    [mesaId, total]
+  );
+  const pedido = rows[0];
+
+  for (const fila of filas) {
+    await db.query(
+      'INSERT INTO pedido_items (pedido_id, producto_id, cantidad, precio_unitario) VALUES ($1, $2, $3, $4)',
+      [pedido.id, fila.productoId, fila.cantidad, fila.precioUnitario]
+    );
+  }
+
+  return pedido;
+}
+
+/** Ítems de un pedido, en el orden en que se cargaron. */
+export async function itemsDe(pedidoId: number): Promise<PedidoItem[]> {
+  const { rows } = await db.query<PedidoItem>(
+    `SELECT pi.*, pr.nombre AS producto_nombre
+       FROM pedido_items pi
+       JOIN productos pr ON pr.id = pi.producto_id
+      WHERE pi.pedido_id = $1
+      ORDER BY pi.id`,
+    [pedidoId]
+  );
+  return rows;
 }
