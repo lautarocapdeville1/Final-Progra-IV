@@ -66,7 +66,7 @@ Los errores esperados SHALL conservar su `extensions.code` y su mensaje. Cualqui
 #### Scenario: CA-7 un error no previsto se oculta
 - **DADO (GIVEN)** un resolver que lanza `Error('relation "usuarios" does not exist')`
 - **CUANDO (WHEN)** se formatea el error
-- **ENTONCES (THEN)** el mensaje es "Error interno del servidor.", el código es `INTERNAL_SERVER_ERROR` y no hay `stacktrace`
+- **ENTONCES (THEN)** el mensaje es "Error interno del servidor.", el código es `INTERNAL_SERVER_ERROR`, no hay `stacktrace` ni texto del error original, y se conserva `path` (el nombre del campo que falló, que no es un detalle interno)
 
 #### Scenario: CA-8 un error esperado se conserva
 - **DADO (GIVEN)** un resolver que lanza un error `BAD_USER_INPUT` con el mensaje "La cantidad debe estar entre 1 y 20"
