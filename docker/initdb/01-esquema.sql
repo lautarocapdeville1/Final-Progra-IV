@@ -25,9 +25,15 @@ CREATE TABLE IF NOT EXISTS productos (
     activo           BOOLEAN NOT NULL DEFAULT TRUE
 );
 
+CREATE TABLE IF NOT EXISTS mesas (
+    id     SERIAL PRIMARY KEY,
+    numero INTEGER NOT NULL UNIQUE
+);
+
 CREATE TABLE IF NOT EXISTS pedidos (
     id        SERIAL PRIMARY KEY,
-    mesa      TEXT,
+    mesa_id   INTEGER REFERENCES mesas(id),  -- NULL = para retirar en la barra
+    mesa      TEXT,                          -- texto libre del TP4 (API REST)
     cliente   TEXT,
     estado    TEXT NOT NULL DEFAULT 'abierto',
     total     NUMERIC(12, 2) NOT NULL DEFAULT 0,
@@ -51,4 +57,6 @@ CREATE TABLE IF NOT EXISTS comentarios (
 );
 
 CREATE INDEX IF NOT EXISTS idx_pedidos_mesa ON pedidos(mesa);
+CREATE INDEX IF NOT EXISTS idx_pedidos_mesa_id ON pedidos(mesa_id);
+CREATE INDEX IF NOT EXISTS idx_pedidos_estado ON pedidos(estado);
 CREATE INDEX IF NOT EXISTS idx_items_pedido ON pedido_items(pedido_id);

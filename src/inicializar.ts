@@ -23,6 +23,9 @@ export const USUARIOS_INICIALES: UsuarioInicial[] = [
   { username: 'cliente', password: 'cliente', rol: 'cliente', nombre: 'Cliente' },
 ];
 
+/** Mesas del salón: 1 a 10 (en una base nueva, id = número). */
+export const MESAS_INICIALES = Array.from({ length: 10 }, (_, i) => i + 1);
+
 export async function inicializarBase(): Promise<void> {
   // --- Usuarios -------------------------------------------------------------
   for (const usuario of USUARIOS_INICIALES) {
@@ -33,6 +36,11 @@ export async function inicializarBase(): Promise<void> {
        ON CONFLICT (username) DO NOTHING`,
       [usuario.username, hash, usuario.rol, usuario.nombre]
     );
+  }
+
+  // --- Mesas ----------------------------------------------------------------
+  for (const numero of MESAS_INICIALES) {
+    await db.query('INSERT INTO mesas (numero) VALUES ($1) ON CONFLICT (numero) DO NOTHING', [numero]);
   }
 
   // --- Catálogo -------------------------------------------------------------

@@ -66,6 +66,10 @@ export type Mutation = {
   logout: Scalars['Boolean']['output'];
   /** ADMIN. El host se valida contra una lista blanca. */
   probarConexion: Scalars['Boolean']['output'];
+  /** Borra los pedidos, las reseñas, los usuarios y lo que hayan creado los tests. */
+  resetear: Scalars['Boolean']['output'];
+  /** Carga los usuarios, el catálogo y las mesas iniciales. */
+  sembrar: Scalars['Boolean']['output'];
 };
 
 
@@ -357,6 +361,8 @@ export type MutationResolvers<ContextType = Contexto, ParentType extends Resolve
   login?: Resolver<ResolversTypes['Usuario'], ParentType, ContextType, RequireFields<MutationLoginArgs, 'contrasena' | 'usuario'>>;
   logout?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   probarConexion?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationProbarConexionArgs, 'host'>>;
+  resetear?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  sembrar?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
 }>;
 
 export type PedidoResolvers<ContextType = Contexto, ParentType extends ResolversParentTypes['Pedido'] = ResolversParentTypes['Pedido']> = ResolversObject<{

@@ -1,7 +1,13 @@
 import type { Resolvers } from '../generated/tipos';
+import { resolversDeTest } from './test';
 
 /**
  * Resolvers de la API. Cada tipo del esquema tiene su archivo en esta carpeta
  * y acá se combinan.
  */
-export const resolvers: Resolvers = {};
+const resolversDeProduccion: Resolvers[] = [];
+
+/** Resolvers para el entorno: en test se suman resetear y sembrar. */
+export function resolversPara(entorno: string): Resolvers[] {
+  return entorno === 'test' ? [...resolversDeProduccion, resolversDeTest] : resolversDeProduccion;
+}

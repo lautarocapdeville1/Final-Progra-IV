@@ -6,14 +6,14 @@ import type { RequestHandler } from 'express';
 import config from '../config';
 import { crearContexto, type Contexto } from './contexto';
 import { typeDefs } from './esquema';
-import { resolvers } from './resolvers';
+import { resolversPara } from './resolvers';
 import { formatearError } from './seguridad';
 
 /** Arma el servidor de Apollo con el esquema y los resolvers. */
 export function crearServidor(entorno: string = config.nodeEnv): ApolloServer<Contexto> {
   return new ApolloServer<Contexto>({
     typeDefs: typeDefs(entorno),
-    resolvers,
+    resolvers: resolversPara(entorno),
     // Exige Content-Type: application/json o una cabecera propia: un
     // formulario de otro sitio no puede mandar una operación (CSRF).
     csrfPrevention: true,
