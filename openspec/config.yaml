@@ -1,0 +1,36 @@
+schema: spec-driven
+
+context: |
+  Language: es
+  All artifacts must be written in es.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Proyecto: Cafetería Origen. TP final de Programación IV (UTN FRBB): migrar la
+  API REST del TP4 a GraphQL sin reabrir ninguna de sus 24 fallas de seguridad.
+  Stack: Node 22, TypeScript strict (sin any), Express 4, Apollo Server 4.13 con
+  expressMiddleware, graphql 16, DataLoader, Zod, PostgreSQL 16 (Docker) y
+  PGlite en memoria para los tests. Tests con Vitest (unit, resolvers con
+  server.executeOperation, integración con Supertest).
+  El esquema SDL de src/graphql/schema.graphql es la única fuente de verdad;
+  los tipos se generan con GraphQL Code Generator (npm run codegen).
+  Los resolvers son delgados: validan con Zod, controlan el rol y llaman a
+  src/services/. La lógica de negocio (calcularPrecio, totales, transiciones)
+  vive en los servicios.
+  Errores: extensions.code BAD_USER_INPUT, NOT_FOUND, UNAUTHENTICATED,
+  FORBIDDEN, TOO_MANY_REQUESTS o INTERNAL_SERVER_ERROR, con message en
+  castellano apto para mostrar al cliente.
+
+rules:
+  proposal:
+    - Indicar la funcionalidad del TP (F1 a F10) o la falla (25 a 32) que cubre el cambio.
+    - Decir explícitamente qué queda fuera de alcance.
+  specs:
+    - Cada escenario es un criterio de aceptación numerado (CA-1, CA-2…) y se titula "#### Scenario: CA-n <resumen>".
+    - Cada escenario se escribe con viñetas **DADO**, **CUANDO** y **ENTONCES** (equivalen a GIVEN/WHEN/THEN).
+    - Incluir el fragmento de SDL que el cambio agrega o modifica.
+    - Incluir los casos de error con su extensions.code.
+  design:
+    - Cubrir resolvers, servicios, loaders, validaciones con Zod y riesgos de seguridad.
+  tasks:
+    - Tareas chicas; cada tarea nombra el test que la cubre (archivo y CA).
+    - El orden es siempre test en rojo, implementación en verde y refactor.
