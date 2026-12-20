@@ -51,7 +51,9 @@ export type Mesa = {
 
 
 export type MesaPedidosArgs = {
+  desplazamiento?: InputMaybe<Scalars['Int']['input']>;
   estado?: InputMaybe<EstadoPedido>;
+  limite?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type Mutation = {
@@ -162,7 +164,9 @@ export type QueryPedidoArgs = {
 
 
 export type QueryPedidosArgs = {
+  desplazamiento?: InputMaybe<Scalars['Int']['input']>;
   estado?: InputMaybe<EstadoPedido>;
+  limite?: InputMaybe<Scalars['Int']['input']>;
   mesaId?: InputMaybe<Scalars['Int']['input']>;
 };
 
@@ -173,13 +177,27 @@ export type QueryProductoArgs = {
 
 
 export type QueryProductosArgs = {
+  desplazamiento?: InputMaybe<Scalars['Int']['input']>;
   filtro?: InputMaybe<FiltroProductos>;
+  limite?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type QueryReportePorOrigenArgs = {
   desde?: InputMaybe<Scalars['String']['input']>;
   hasta?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryResenasArgs = {
+  desplazamiento?: InputMaybe<Scalars['Int']['input']>;
+  limite?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QueryUsuariosArgs = {
+  desplazamiento?: InputMaybe<Scalars['Int']['input']>;
+  limite?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type ReporteOrigen = {
@@ -351,7 +369,7 @@ export type ItemPedidoResolvers<ContextType = Contexto, ParentType extends Resol
 export type MesaResolvers<ContextType = Contexto, ParentType extends ResolversParentTypes['Mesa'] = ResolversParentTypes['Mesa']> = ResolversObject<{
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   numero?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  pedidos?: Resolver<Array<ResolversTypes['Pedido']>, ParentType, ContextType, Partial<MesaPedidosArgs>>;
+  pedidos?: Resolver<Array<ResolversTypes['Pedido']>, ParentType, ContextType, RequireFields<MesaPedidosArgs, 'desplazamiento' | 'limite'>>;
 }>;
 
 export type MutationResolvers<ContextType = Contexto, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = ResolversObject<{
@@ -387,12 +405,12 @@ export type ProductoResolvers<ContextType = Contexto, ParentType extends Resolve
 
 export type QueryResolvers<ContextType = Contexto, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = ResolversObject<{
   pedido?: Resolver<Maybe<ResolversTypes['Pedido']>, ParentType, ContextType, RequireFields<QueryPedidoArgs, 'id'>>;
-  pedidos?: Resolver<Array<ResolversTypes['Pedido']>, ParentType, ContextType, Partial<QueryPedidosArgs>>;
+  pedidos?: Resolver<Array<ResolversTypes['Pedido']>, ParentType, ContextType, RequireFields<QueryPedidosArgs, 'desplazamiento' | 'limite'>>;
   producto?: Resolver<Maybe<ResolversTypes['Producto']>, ParentType, ContextType, RequireFields<QueryProductoArgs, 'id'>>;
-  productos?: Resolver<Array<ResolversTypes['Producto']>, ParentType, ContextType, Partial<QueryProductosArgs>>;
+  productos?: Resolver<Array<ResolversTypes['Producto']>, ParentType, ContextType, RequireFields<QueryProductosArgs, 'desplazamiento' | 'limite'>>;
   reportePorOrigen?: Resolver<Array<ResolversTypes['ReporteOrigen']>, ParentType, ContextType, Partial<QueryReportePorOrigenArgs>>;
-  resenas?: Resolver<Array<ResolversTypes['Resena']>, ParentType, ContextType>;
-  usuarios?: Resolver<Array<ResolversTypes['Usuario']>, ParentType, ContextType>;
+  resenas?: Resolver<Array<ResolversTypes['Resena']>, ParentType, ContextType, RequireFields<QueryResenasArgs, 'desplazamiento' | 'limite'>>;
+  usuarios?: Resolver<Array<ResolversTypes['Usuario']>, ParentType, ContextType, RequireFields<QueryUsuariosArgs, 'desplazamiento' | 'limite'>>;
   yo?: Resolver<Maybe<ResolversTypes['Usuario']>, ParentType, ContextType>;
 }>;
 
