@@ -13,7 +13,7 @@ describe('tipos generados con GraphQL Code Generator', () => {
 
   test('los tipos están al día con schema.graphql (npm run codegen ya se corrió)', () => {
     expect(() =>
-      execFileSync(process.execPath, [path.join(RAIZ, 'node_modules', '.bin', 'graphql-codegen'), '--check'], {
+      execFileSync(process.execPath, [path.join(RAIZ, 'node_modules', '@graphql-codegen', 'cli', 'esm', 'bin.js'), '--check'], {
         cwd: RAIZ,
         stdio: 'pipe',
       })
