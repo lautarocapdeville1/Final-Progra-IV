@@ -53,6 +53,7 @@
       <div class="panel-head">
         <h1 id="panel-bienvenida">Panel</h1>
         <div class="panel-actions">
+          <a href="/barra.html" class="btn btn-ghost">Ver cola de barra</a>
           <button class="btn btn-ghost" id="btn-refrescar">Actualizar</button>
           <button class="btn btn-ghost" id="btn-logout">Cerrar sesión</button>
         </div>
@@ -100,9 +101,9 @@
               <div class="grid-2">
                 <label class="field"><span>Tipo</span>
                   <select id="p-tipo">
-                    <option value="espresso">Espresso</option>
-                    <option value="filtrado">Filtrado</option>
-                    <option value="pasteleria">Pastelería</option>
+                    <option value="EXPRESO">Expreso</option>
+                    <option value="FILTRADO">Filtrado</option>
+                    <option value="PASTELERIA">Pastelería</option>
                   </select>
                 </label>
                 <label class="field"><span>Origen</span>
@@ -207,6 +208,7 @@
   </div>
 </main>
 
+<script src="/js/graphql.js"></script>
 <script src="/js/admin.js"></script>
 </body>
 </html>

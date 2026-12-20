@@ -2,6 +2,7 @@ import * as pedidos from '../../services/pedidos.service';
 import { PERSONAL, exigirRol } from '../autorizacion';
 import { deNegocio, noEncontrado } from '../errores';
 import type { Resolvers } from '../generated/tipos';
+import { paginar } from '../paginacion';
 import { esquemaNuevoPedido, idEntero, validar } from '../validacion';
 
 export const resolversPedido: Resolvers = {
@@ -21,9 +22,9 @@ export const resolversPedido: Resolvers = {
       return pedido;
     },
 
-    pedidos: (_padre, { mesaId, estado }, contexto) => {
+    pedidos: async (_padre, { mesaId, estado, limite, desplazamiento }, contexto) => {
       exigirRol(contexto, PERSONAL);
-      return pedidos.listarPedidos({ mesaId, estado });
+      return paginar(await pedidos.listarPedidos({ mesaId, estado }), { limite, desplazamiento });
     },
   },
 

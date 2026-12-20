@@ -92,3 +92,14 @@ export const esquemaReporte = z
   .refine(({ desde, hasta }) => desde === null || hasta === null || desde <= hasta, {
     message: 'La fecha desde no puede ser posterior a hasta.',
   });
+
+export const LIMITE_MAXIMO = 50;
+
+export const esquemaPaginacion = z.object({
+  limite: z
+    .number()
+    .int('El límite debe estar entre 1 y 50.')
+    .min(1, 'El límite debe estar entre 1 y 50.')
+    .max(LIMITE_MAXIMO, 'El límite debe estar entre 1 y 50.'),
+  desplazamiento: z.number().int('El desplazamiento no puede ser negativo.').min(0, 'El desplazamiento no puede ser negativo.'),
+});
