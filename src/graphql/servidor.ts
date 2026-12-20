@@ -15,6 +15,8 @@ export function crearServidor(entorno: string = config.nodeEnv): ApolloServer<Co
     typeDefs: typeDefs(entorno),
     resolvers: resolversPara(entorno),
     csrfPrevention: true,
+    // Falla 29: un arreglo de operaciones por petición esquivaría alias, costo y rate limit.
+    allowBatchedHttpRequests: false,
     // Falla 25: la introspección sólo está abierta fuera de producción.
     introspection: entorno !== 'production',
     includeStacktraceInErrorResponses: false,
