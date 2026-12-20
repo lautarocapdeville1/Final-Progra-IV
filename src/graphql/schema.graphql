@@ -46,7 +46,7 @@ type Mesa {
   id: ID!
   numero: Int!
   "Pedidos de la mesa. Sólo para el personal (BARISTA, MOZO, ADMIN)."
-  pedidos(estado: EstadoPedido): [Pedido!]!
+  pedidos(estado: EstadoPedido, limite: Int = 20, desplazamiento: Int = 0): [Pedido!]!
 }
 
 type Pedido {
@@ -99,18 +99,18 @@ input NuevoPedidoInput {
 }
 
 type Query {
-  productos(filtro: FiltroProductos): [Producto!]!
+  productos(filtro: FiltroProductos, limite: Int = 20, desplazamiento: Int = 0): [Producto!]!
   "null si el producto no existe."
   producto(id: ID!): Producto
   "Público: conocer el id alcanza para seguir el pedido."
   pedido(id: ID!): Pedido
   "BARISTA, MOZO, ADMIN."
-  pedidos(mesaId: Int, estado: EstadoPedido): [Pedido!]!
-  resenas: [Resena!]!
+  pedidos(mesaId: Int, estado: EstadoPedido, limite: Int = 20, desplazamiento: Int = 0): [Pedido!]!
+  resenas(limite: Int = 20, desplazamiento: Int = 0): [Resena!]!
   "ADMIN. Fechas en ISO 8601 (AAAA-MM-DD)."
   reportePorOrigen(desde: String, hasta: String): [ReporteOrigen!]!
   "ADMIN."
-  usuarios: [Usuario!]!
+  usuarios(limite: Int = 20, desplazamiento: Int = 0): [Usuario!]!
   "Usuario de la sesión actual, o null."
   yo: Usuario
 }

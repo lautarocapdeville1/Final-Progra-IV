@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barra — Cafetería Origen</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9749;</text></svg>">
+</head>
+<body class="admin-body">
+
+<header class="site-header admin-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark">O</span>
+      <span class="brand-text">
+        <strong>Origen</strong>
+        <small>cola de barra</small>
+      </span>
+    </a>
+    <nav class="nav">
+      <a href="/">Menú</a>
+      <a href="/admin.html" class="nav-admin">Panel</a>
+    </nav>
+  </div>
+</header>
+
+<main class="admin-main">
+  <div class="wrap">
+    <div class="panel-head">
+      <div>
+        <h1>Cola de pedidos en barra</h1>
+        <p class="muted small" id="barra-ultima-actualizacion">Cargando…</p>
+      </div>
+      <div class="panel-actions">
+        <button class="btn btn-ghost" id="btn-refrescar-barra">Actualizar ahora</button>
+      </div>
+    </div>
+
+    <p class="form-feedback" id="barra-feedback"></p>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table id="tabla-barra"></table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="/js/graphql.js"></script>
+<script src="/js/barra.js"></script>
+</body>
+</html>

@@ -4,13 +4,14 @@ import * as usuarios from '../../services/usuarios.service';
 import { exigirRol } from '../autorizacion';
 import { deNegocio, noEncontrado, prohibido } from '../errores';
 import type { Resolvers } from '../generated/tipos';
+import { paginar } from '../paginacion';
 import { esquemaReporte, idEntero, validar } from '../validacion';
 
 export const resolversAdmin: Resolvers = {
   Query: {
-    usuarios: (_padre, _argumentos, contexto) => {
+    usuarios: async (_padre, { limite, desplazamiento }, contexto) => {
       exigirRol(contexto, ['admin']);
-      return usuarios.listar();
+      return paginar(await usuarios.listar(), { limite, desplazamiento });
     },
 
     reportePorOrigen: async (_padre, argumentos, contexto) => {
