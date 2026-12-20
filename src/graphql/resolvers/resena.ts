@@ -2,11 +2,13 @@ import * as comentarios from '../../services/comentarios.service';
 import { exigirSesion } from '../autorizacion';
 import { deNegocio } from '../errores';
 import type { Resolvers } from '../generated/tipos';
+import { paginar } from '../paginacion';
 import { esquemaResena, validar } from '../validacion';
 
 export const resolversResena: Resolvers = {
   Query: {
-    resenas: () => comentarios.listar(),
+    resenas: async (_padre, { limite, desplazamiento }) =>
+      paginar(await comentarios.listar(), { limite, desplazamiento }),
   },
 
   Mutation: {

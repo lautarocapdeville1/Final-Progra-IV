@@ -1,13 +1,14 @@
 import { NOTAS_ORIGEN } from '../../catalogo';
 import * as catalogo from '../../services/catalogo.service';
 import type { Resolvers } from '../generated/tipos';
+import { paginar } from '../paginacion';
 import { esquemaFiltroProductos, idEntero, validar } from '../validacion';
 
 export const resolversProducto: Resolvers = {
   TipoProducto: { EXPRESO: 'espresso', FILTRADO: 'filtrado', PASTELERIA: 'pasteleria' },
 
   Query: {
-    productos: async (_padre, { filtro }) => {
+    productos: async (_padre, { filtro, limite, desplazamiento }) => {
       const { tipo, origen, texto, precioMax } = validar(esquemaFiltroProductos, filtro ?? {});
 
       const lista = await catalogo.listar({
@@ -16,7 +17,8 @@ export const resolversProducto: Resolvers = {
         q: texto ?? undefined,
       });
 
-      return precioMax == null ? lista : lista.filter((producto) => producto.precio <= precioMax);
+      const filtrados = precioMax == null ? lista : lista.filter((producto) => producto.precio <= precioMax);
+      return paginar(filtrados, { limite, desplazamiento });
     },
 
     producto: async (_padre, { id }) => {
