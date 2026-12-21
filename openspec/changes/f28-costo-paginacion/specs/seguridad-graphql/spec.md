@@ -35,9 +35,9 @@ Errores: `limite` fuera de 1 a 50 → `BAD_USER_INPUT` "El límite debe estar en
 ### Requirement: Límite de costo (falla 28)
 La API MUST rechazar, antes de ejecutar, las operaciones cuyo costo estático supere 3000. Cada campo cuesta 1 y los campos lista multiplican el costo de sus hijos por su `limite` (20 si no se indica, 50 si es una variable).
 
-Errores: costo excedido → `GRAPHQL_VALIDATION_FAILED` con "La operación supera el costo máximo permitido.".
+Errores: costo excedido → `TOO_MANY_REQUESTS` con "La operación supera el costo máximo permitido.".
 
 #### Scenario: CA-10 una operación pesada pasa con el límite por defecto y se rechaza con 50
 - **DADO (GIVEN)** `pedidos { id estado total creadoEn mesa { numero } items { cantidad subtotal producto { nombre precio } } }` (costo 2141)
 - **CUANDO (WHEN)** se ejecuta tal cual, con `limite: 50` (costo 5351), con el `limite` en una variable y con el cuerpo escondido en un fragmento y `limite: 50`
-- **ENTONCES (THEN)** la primera se ejecuta y las otras tres responden `GRAPHQL_VALIDATION_FAILED` con "La operación supera el costo máximo permitido." sin ejecutar ningún resolver
+- **ENTONCES (THEN)** la primera se ejecuta y las otras tres responden `TOO_MANY_REQUESTS` con "La operación supera el costo máximo permitido." sin ejecutar ningún resolver
