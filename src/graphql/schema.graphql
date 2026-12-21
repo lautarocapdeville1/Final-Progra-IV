@@ -1,0 +1,130 @@
+enum TipoProducto {
+  EXPRESO
+  FILTRADO
+  PASTELERIA
+}
+
+enum EstadoPedido {
+  PENDIENTE
+  EN_PREPARACION
+  LISTO
+  ENTREGADO
+  CANCELADO
+}
+
+enum Rol {
+  ADMIN
+  BARISTA
+  MOZO
+  CLIENTE
+}
+
+"Origen del café (Brasil, Colombia, Etiopía) con sus notas de cata."
+type Variedad {
+  nombre: String!
+  descripcion: String!
+}
+
+type Producto {
+  id: ID!
+  tipo: TipoProducto!
+  nombre: String!
+  tamanio: String
+  gramosCafe: Int
+  variedad: Variedad
+  "Resultado de calcularPrecio(), en pesos."
+  precio: Int!
+}
+
+type ItemPedido {
+  producto: Producto!
+  cantidad: Int!
+  subtotal: Int!
+}
+
+type Mesa {
+  id: ID!
+  numero: Int!
+  "Pedidos de la mesa. Sólo para el personal (BARISTA, MOZO, ADMIN)."
+  pedidos(estado: EstadoPedido, limite: Int = 20, desplazamiento: Int = 0): [Pedido!]!
+}
+
+type Pedido {
+  id: ID!
+  "null = para retirar en la barra."
+  mesa: Mesa
+  estado: EstadoPedido!
+  items: [ItemPedido!]!
+  total: Int!
+  "Fecha de creación en ISO 8601."
+  creadoEn: String!
+}
+
+type Resena {
+  id: ID!
+  autor: String!
+  texto: String!
+  puntaje: Int!
+  creadaEn: String!
+}
+
+type Usuario {
+  id: ID!
+  usuario: String!
+  rol: Rol!
+}
+
+type ReporteOrigen {
+  origen: String!
+  unidades: Int!
+  facturado: Int!
+}
+
+input FiltroProductos {
+  tipo: TipoProducto
+  origen: String
+  texto: String
+  precioMax: Int
+}
+
+input ItemPedidoInput {
+  productoId: ID!
+  cantidad: Int!
+}
+
+input NuevoPedidoInput {
+  "Opcional: sin mesa, el pedido es para retirar en la barra."
+  mesaId: Int
+  items: [ItemPedidoInput!]!
+}
+
+type Query {
+  productos(filtro: FiltroProductos, limite: Int = 20, desplazamiento: Int = 0): [Producto!]!
+  "null si el producto no existe."
+  producto(id: ID!): Producto
+  "Público: conocer el id alcanza para seguir el pedido."
+  pedido(id: ID!): Pedido
+  "BARISTA, MOZO, ADMIN."
+  pedidos(mesaId: Int, estado: EstadoPedido, limite: Int = 20, desplazamiento: Int = 0): [Pedido!]!
+  resenas(limite: Int = 20, desplazamiento: Int = 0): [Resena!]!
+  "ADMIN. Fechas en ISO 8601 (AAAA-MM-DD)."
+  reportePorOrigen(desde: String, hasta: String): [ReporteOrigen!]!
+  "ADMIN."
+  usuarios(limite: Int = 20, desplazamiento: Int = 0): [Usuario!]!
+  "Usuario de la sesión actual, o null."
+  yo: Usuario
+}
+
+type Mutation {
+  login(usuario: String!, contrasena: String!): Usuario!
+  logout: Boolean!
+  crearPedido(input: NuevoPedidoInput!): Pedido!
+  "BARISTA, ADMIN."
+  cambiarEstadoPedido(id: ID!, estado: EstadoPedido!): Pedido!
+  "Requiere sesión."
+  crearResena(texto: String!, puntaje: Int!): Resena!
+  "ADMIN. Nadie puede cambiarse su propio rol."
+  cambiarRol(usuarioId: ID!, rol: Rol!): Usuario!
+  "ADMIN. El host se valida contra una lista blanca."
+  probarConexion(host: String!): Boolean!
+}

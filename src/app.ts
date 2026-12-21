@@ -11,7 +11,7 @@ import comentariosRoutes from './routes/comentarios.routes';
 import adminRoutes from './routes/admin.routes';
 import debugRoutes from './routes/debug.routes';
 import helmet from 'helmet';
-
+import { middlewareGraphql } from './graphql/servidor';
 
 const app = express();
 
@@ -29,7 +29,7 @@ app.use(
     },
   })
 );
-
+app.use('/graphql', express.json({ limit: '100kb' }));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -39,11 +39,17 @@ app.use('/uploads', express.static(config.uploadsDir));
 // Sitio web estático
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.post('/graphql', middlewareGraphql());
+app.all('/graphql', (req, res) => {
+  res.set('Allow', 'POST').status(405).json({
+    errors: [{ message: 'Usá POST /graphql.', extensions: { code: 'METHOD_NOT_ALLOWED' } }],
+  });
+});
+
 // --- API --------------------------------------------------------------------
 app.get('/api/salud', (req, res) => {
   res.json({ ok: true, servicio: 'cafeteria-origen', hora: new Date().toISOString() });
 });
-
 
 app.get('/api/csrf-token', entregarTokenCsrf);
 app.use('/api', protegerCsrf);

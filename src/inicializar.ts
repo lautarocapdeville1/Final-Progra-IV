@@ -1,6 +1,7 @@
+import bcrypt from 'bcryptjs';
 import * as db from './db';
+import config from './config';
 import { CATALOGO } from './catalogo';
-import { hashearPassword } from './services/usuarios.service';
 import type { Rol } from './tipos';
 
 interface UsuarioInicial {
@@ -22,16 +23,22 @@ export const USUARIOS_INICIALES: UsuarioInicial[] = [
   { username: 'cliente', password: 'cliente', rol: 'cliente', nombre: 'Cliente' },
 ];
 
+export const MESAS_INICIALES = Array.from({ length: 10 }, (_, i) => i + 1);
+
 export async function inicializarBase(): Promise<void> {
   // --- Usuarios -------------------------------------------------------------
   for (const usuario of USUARIOS_INICIALES) {
-    const hash = await hashearPassword(usuario.password);
+    const hash = await bcrypt.hash(usuario.password, config.bcryptRounds);
     await db.query(
       `INSERT INTO usuarios (username, password, rol, nombre)
        VALUES ($1, $2, $3, $4)
        ON CONFLICT (username) DO NOTHING`,
       [usuario.username, hash, usuario.rol, usuario.nombre]
     );
+  }
+
+  for (const numero of MESAS_INICIALES) {
+    await db.query('INSERT INTO mesas (numero) VALUES ($1) ON CONFLICT (numero) DO NOTHING', [numero]);
   }
 
   // --- Catálogo -------------------------------------------------------------

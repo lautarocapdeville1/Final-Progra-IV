@@ -1,4 +1,5 @@
 import * as db from '../db';
+import { ErrorDeNegocio } from './errores';
 import type { Comentario } from '../tipos';
 
 /** Datos de una reseña nueva, tal como llegan en el cuerpo de la petición. */
@@ -37,14 +38,13 @@ export async function listar(): Promise<Comentario[]> {
 }
 
 /** Crea un comentario. */
-/** Crea un comentario. */
 export async function crear({
   autor,
   texto,
   calificacion,
 }: NuevoComentario): Promise<Comentario> {
-  if (typeof texto !== 'string' || texto.length > 280) {
-    throw new Error('La reseña no puede superar los 280 caracteres.');
+  if (typeof texto !== 'string' || texto.length > 500) {
+    throw new ErrorDeNegocio('entrada', 'La reseña debe tener entre 1 y 500 caracteres.');
   }
 
   const { rows } = await db.query<Comentario>(

@@ -14,7 +14,7 @@ import type { Usuario } from '../tipos';
  */
 
 // Columnas que se devuelven al listar: nunca el hash de la contraseña.
-const COLUMNAS_PUBLICAS = 'id, username, rol, nombre, creado_en';
+const COLUMNAS_PUBLICAS = ['id', 'username', 'rol', 'nombre', 'creado_en'];
 
 const ROLES_VALIDOS = ['admin', 'barista', 'mozo', 'cliente'];
 const CAMPOS_EDITABLES = ['nombre', 'rol', 'password'];
@@ -52,7 +52,7 @@ export async function autenticar(username: string, password: string): Promise<Us
 /** Lista todos los usuarios (para el panel de administración), sin hashes. */
 export async function listar(): Promise<Usuario[]> {
   const { rows } = await db.query<Usuario>(
-    `SELECT ${COLUMNAS_PUBLICAS} FROM usuarios ORDER BY id`
+    `SELECT ${COLUMNAS_PUBLICAS.join(', ')} FROM usuarios ORDER BY id`
   );
   return rows;
 }
@@ -83,7 +83,7 @@ export async function actualizar(id: number | string, cambios: Partial<Usuario>)
 
   const { rows } = await db.query<Usuario>(
     `UPDATE usuarios SET ${campos.join(', ')} WHERE id = $${i}
-     RETURNING ${COLUMNAS_PUBLICAS}`,
+     RETURNING ${COLUMNAS_PUBLICAS.join(', ')}`,
     valores
   );
   return rows[0] || null;
@@ -93,7 +93,7 @@ export async function actualizar(id: number | string, cambios: Partial<Usuario>)
 export async function cambiarPassword(id: number, nuevaPassword: string): Promise<Usuario | null> {
   const hash = await hashearPassword(nuevaPassword);
   const { rows } = await db.query<Usuario>(
-    `UPDATE usuarios SET password = $1 WHERE id = $2 RETURNING ${COLUMNAS_PUBLICAS}`,
+    `UPDATE usuarios SET password = $1 WHERE id = $2 RETURNING ${COLUMNAS_PUBLICAS.join(', ')}`,
     [hash, id]
   );
   return rows[0] || null;

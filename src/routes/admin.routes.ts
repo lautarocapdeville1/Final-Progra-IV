@@ -10,6 +10,7 @@ import * as usuarios from '../services/usuarios.service';
 import { requiereSesion, requiereRol } from '../middleware/auth';
 import type { Rol, Usuario } from '../tipos';
 
+import { HOSTS_PERMITIDOS } from '../services/conexion.service';
 const router = express.Router();
 
 /**
@@ -162,8 +163,6 @@ router.post('/cambiar-contrasena', async (req, res, next) => {
  * shell.
  * -----------------------------------------------------------------------------
  */
-// Lista blanca: sólo se puede probar la conexión contra estos hosts.
-const HOSTS_PERMITIDOS = ['proveedor.origen.com', 'db', '127.0.0.1'];
 
 router.post('/probar-conexion', (req, res) => {
   const { host } = req.body || {};
@@ -214,8 +213,7 @@ function esImagenReal(buffer: Buffer): boolean {
   );
 }
 
-router.post('/subir-archivo', express.json({ limit: '3mb' }), (req, res, next) => {
-  try {
+router.post('/imagenes', express.json({ limit: '3mb' }), (req, res, next) => {  try {
     const { nombre, contenidoBase64 } = req.body || {};
 
     if (typeof nombre !== 'string' || typeof contenidoBase64 !== 'string') {

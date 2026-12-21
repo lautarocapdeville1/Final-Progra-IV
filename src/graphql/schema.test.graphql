@@ -1,0 +1,6 @@
+extend type Mutation {
+  "Borra los pedidos, las reseñas, los usuarios y lo que hayan creado los tests."
+  resetear: Boolean!
+  "Carga los usuarios, el catálogo y las mesas iniciales."
+  sembrar: Boolean!
+}

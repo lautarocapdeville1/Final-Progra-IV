@@ -135,3 +135,9 @@ export async function variedades(): Promise<string[]> {
 
   return rows.map((r: { variedad: string }) => r.variedad);
 }
+
+export async function obtenerVarios(ids: readonly number[]): Promise<ProductoConPrecio[]> {
+  if (ids.length === 0) return [];
+  const { rows } = await db.query<Producto>('SELECT * FROM productos WHERE id = ANY($1::int[])', [[...ids]]);
+  return rows.map((p) => ({ ...p, precio: calcularPrecio(p) }));
+}

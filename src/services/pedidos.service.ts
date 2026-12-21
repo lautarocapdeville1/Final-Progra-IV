@@ -1,6 +1,9 @@
 import * as db from '../db';
 import { calcularPrecio } from '../catalogo';
-import type { Pedido, PedidoConItems, PedidoItem, Producto } from '../tipos';
+import * as catalogo from './catalogo.service';
+import { ErrorDeNegocio } from './errores';
+import * as mesas from './mesas.service';
+import type { EstadoPedido, Pedido, PedidoConItems, PedidoItem, Producto } from '../tipos';
 
 /** Un renglón del pedido, tal como llega en el cuerpo de la petición. */
 export interface ItemPedido {
@@ -157,4 +160,134 @@ export async function cambiarEstado(id: Id, estado: string): Promise<Pedido | nu
     [estado, id]
   );
   return rows[0] || null;
+}
+
+export interface NuevoPedidoGraphql {
+  mesaId: number | null;
+  items: ItemPedido[];
+}
+
+export async function crearPedido({ mesaId, items }: NuevoPedidoGraphql): Promise<Pedido> {
+  if (mesaId !== null && !(await mesas.obtener(mesaId))) {
+    throw new ErrorDeNegocio('entrada', 'La mesa no existe.');
+  }
+
+  const ids = [...new Set(items.map((item) => item.productoId))];
+  const productos = new Map((await catalogo.obtenerVarios(ids)).filter((p) => p.activo).map((p) => [p.id, p]));
+  if (productos.size !== ids.length) {
+    throw new ErrorDeNegocio('entrada', 'Uno de los productos no existe.');
+  }
+
+  const filas = items.map((item) => {
+    const producto = productos.get(item.productoId);
+    if (!producto) throw new ErrorDeNegocio('entrada', 'Uno de los productos no existe.');
+    return { productoId: producto.id, cantidad: item.cantidad, precioUnitario: producto.precio };
+  });
+  const total = filas.reduce((acumulado, fila) => acumulado + fila.precioUnitario * fila.cantidad, 0);
+
+  const { rows } = await db.query<Pedido>(
+    "INSERT INTO pedidos (mesa_id, estado, total) VALUES ($1, 'abierto', $2) RETURNING *",
+    [mesaId, total]
+  );
+  const pedido = rows[0];
+
+  for (const fila of filas) {
+    await db.query(
+      'INSERT INTO pedido_items (pedido_id, producto_id, cantidad, precio_unitario) VALUES ($1, $2, $3, $4)',
+      [pedido.id, fila.productoId, fila.cantidad, fila.precioUnitario]
+    );
+  }
+
+  return pedido;
+}
+
+export async function itemsDe(pedidoId: number): Promise<PedidoItem[]> {
+  const { rows } = await db.query<PedidoItem>(
+    `SELECT pi.*, pr.nombre AS producto_nombre
+       FROM pedido_items pi
+       JOIN productos pr ON pr.id = pi.producto_id
+      WHERE pi.pedido_id = $1
+      ORDER BY pi.id`,
+    [pedidoId]
+  );
+  return rows;
+}
+
+export async function obtener(id: number): Promise<Pedido | null> {
+  const { rows } = await db.query<Pedido>('SELECT * FROM pedidos WHERE id = $1', [id]);
+  return rows[0] ?? null;
+}
+
+const TRANSICIONES: Record<EstadoPedido, readonly EstadoPedido[]> = {
+  abierto: ['preparando', 'cancelado'],
+  preparando: ['listo'],
+  listo: ['entregado'],
+  entregado: [],
+  cancelado: [],
+};
+
+const ETIQUETAS: Record<EstadoPedido, string> = {
+  abierto: 'PENDIENTE',
+  preparando: 'EN_PREPARACION',
+  listo: 'LISTO',
+  entregado: 'ENTREGADO',
+  cancelado: 'CANCELADO',
+};
+
+export function transicionValida(desde: EstadoPedido, hasta: EstadoPedido): boolean {
+  return TRANSICIONES[desde].includes(hasta);
+}
+
+export async function listarPedidos(filtros: { mesaId?: number | null; estado?: EstadoPedido | null }): Promise<Pedido[]> {
+  const { rows } = await db.query<Pedido>(
+    `SELECT * FROM pedidos
+      WHERE ($1::int IS NULL OR mesa_id = $1)
+        AND ($2::text IS NULL OR estado = $2)
+      ORDER BY creado_en, id`,
+    [filtros.mesaId ?? null, filtros.estado ?? null]
+  );
+  return rows;
+}
+
+export async function cambiarEstadoPedido(id: number, estado: EstadoPedido): Promise<Pedido> {
+  const pedido = await obtener(id);
+  if (!pedido) throw new ErrorDeNegocio('no-encontrado', 'El pedido no existe.');
+
+  const rechazo = new ErrorDeNegocio(
+    'entrada',
+    `No se puede pasar un pedido de ${ETIQUETAS[pedido.estado]} a ${ETIQUETAS[estado]}.`
+  );
+  if (!transicionValida(pedido.estado, estado)) throw rechazo;
+
+  const { rows } = await db.query<Pedido>(
+    'UPDATE pedidos SET estado = $1 WHERE id = $2 AND estado = $3 RETURNING *',
+    [estado, id, pedido.estado]
+  );
+  if (!rows[0]) throw rechazo;
+  return rows[0];
+}
+
+export async function itemsDeVarios(pedidoIds: readonly number[]): Promise<PedidoItem[]> {
+  if (pedidoIds.length === 0) return [];
+  const { rows } = await db.query<PedidoItem>(
+    `SELECT pi.*, pr.nombre AS producto_nombre
+       FROM pedido_items pi
+       JOIN productos pr ON pr.id = pi.producto_id
+      WHERE pi.pedido_id = ANY($1::int[])
+      ORDER BY pi.id`,
+    [[...pedidoIds]]
+  );
+  return rows;
+}
+
+export async function listarDeMesas(mesaIds: readonly number[], estado: EstadoPedido | null): Promise<Pedido[]> {
+  if (mesaIds.length === 0) return [];
+  const { rows } = await db.query<Pedido>(
+    `SELECT * FROM pedidos
+      WHERE mesa_id = ANY($1::int[])
+        AND ($2::text IS NULL OR estado = $2)
+      ORDER BY creado_en, id`,
+    [[...mesaIds], estado]
+  );
+  return rows;
 }
