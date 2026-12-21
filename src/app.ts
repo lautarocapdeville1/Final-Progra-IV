@@ -29,7 +29,7 @@ app.use(
     },
   })
 );
-
+app.use('/graphql', express.json({ limit: '100kb' }));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 

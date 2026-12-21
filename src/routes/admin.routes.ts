@@ -213,8 +213,7 @@ function esImagenReal(buffer: Buffer): boolean {
   );
 }
 
-router.post('/subir-archivo', express.json({ limit: '3mb' }), (req, res, next) => {
-  try {
+router.post('/imagenes', express.json({ limit: '3mb' }), (req, res, next) => {  try {
     const { nombre, contenidoBase64 } = req.body || {};
 
     if (typeof nombre !== 'string' || typeof contenidoBase64 !== 'string') {

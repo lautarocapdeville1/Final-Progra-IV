@@ -20,6 +20,8 @@ export function crearServidor(entorno: string = config.nodeEnv): ApolloServer<Co
     // Falla 25: la introspección sólo está abierta fuera de producción.
     introspection: entorno !== 'production',
     includeStacktraceInErrorResponses: false,
+    // Falla 31: en producción no se sugieren nombres del esquema.
+    hideSchemaDetailsFromClientErrors: entorno === 'production',
     // Fallas 26 a 28: límites que se validan antes de ejecutar la operación.
     validationRules: reglasDeLimites(),
     formatError: formatearError,
