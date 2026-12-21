@@ -82,7 +82,7 @@ Antes del cambio se ejecutó completa. Con sólo 3 pedidos, cada nivel repetía 
 **Cómo se corrigió.** Dos cambios:
 
 - **Paginación.** Las listas aceptan `limite` (de 1 a 50, por defecto 20) y `desplazamiento`. Un valor fuera de rango da `BAD_USER_INPUT`. La misma consulta de antes ahora devuelve 20 pedidos.
-- **Costo máximo.** Una regla de validación (`limiteDeCosto` en `src/graphql/limites.ts`) calcula el costo antes de ejecutar: cada campo cuesta 1, y una lista multiplica el costo de sus hijos por la cantidad máxima que puede traer. Si pasa de 3000, se rechaza con "La operación supera el costo máximo permitido.".
+- **Costo máximo.** Una regla de validación (`limiteDeCosto` en `src/graphql/limites.ts`) calcula el costo antes de ejecutar: cada campo cuesta 1, y una lista multiplica el costo de sus hijos por la cantidad máxima que puede traer. Si pasa de 3000, se rechaza con `TOO_MANY_REQUESTS` y el mensaje "La operación supera el costo máximo permitido.".
 
 Cuando `limite` llega en una variable, la regla no puede ver su valor, porque valida el documento antes de recibir las variables. Por eso asume el peor caso, 50. Esto nos pasó en la cola de la barra: pedía `pedidos(limite: $limite)` con muchos campos y la pantalla no cargaba. Lo detectó el test E2E de la barista, y se resuelve escribiendo la consulta sin esa variable.
 

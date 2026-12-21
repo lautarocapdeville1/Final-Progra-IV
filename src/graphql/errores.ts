@@ -18,9 +18,14 @@ export function prohibido(mensaje = 'No tenés permisos para esta operación.'):
   return new GraphQLError(mensaje, { extensions: { code: 'FORBIDDEN' } });
 }
 
-export function demasiadosIntentos(mensaje: string): GraphQLError {
+export function limiteSuperado(mensaje: string): GraphQLError {
   return new GraphQLError(mensaje, { extensions: { code: 'TOO_MANY_REQUESTS' } });
 }
+
+export function demasiadosIntentos(mensaje: string): GraphQLError {
+  return limiteSuperado(mensaje);
+}
+
 
 export async function deNegocio<T>(llamada: () => Promise<T>): Promise<T> {
   try {
