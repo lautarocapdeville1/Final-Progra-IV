@@ -7,6 +7,7 @@ import {
   type ValidationContext,
   type ValidationRule,
 } from 'graphql';
+import { limiteSuperado } from './errores';
 
 export const MAX_ALIAS = 10;
 export const MAX_PROFUNDIDAD = 6;
@@ -162,7 +163,7 @@ export function limiteDeCosto(maximo: number = MAX_COSTO): ValidationRule {
               ? esquema.getSubscriptionType()
               : esquema.getQueryType();
         if (costoDe(operacion.selectionSet, raiz ?? null) > maximo) {
-          contexto.reportError(new GraphQLError('La operación supera el costo máximo permitido.'));
+          contexto.reportError(limiteSuperado('La operación supera el costo máximo permitido.'));
         }
       },
     };
