@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, test } from 'vitest';
+﻿import { beforeAll, describe, expect, test } from 'vitest';
 
 import * as db from '../../src/db';
 import { crearServidor } from '../../src/graphql/servidor';
@@ -53,13 +53,13 @@ describe('Falla 28 · límite de costo', () => {
   test('CA-10: con el límite por defecto la operación pesada se ejecuta', async () => {
     const res = await ejecutar(servidor, `{ pedidos { ${CUERPO_PESADO} } }`, {}, mozo);
 
-    expect(codigo(res)).not.toBe('GRAPHQL_VALIDATION_FAILED');
+    expect(codigo(res)).not.toBe('TOO_MANY_REQUESTS');
   });
 
   test('CA-10: con limite 50 se rechaza', async () => {
     const res = await ejecutar(servidor, `{ pedidos(limite: 50) { ${CUERPO_PESADO} } }`, {}, mozo);
 
-    expect(codigo(res)).toBe('GRAPHQL_VALIDATION_FAILED');
+    expect(codigo(res)).toBe('TOO_MANY_REQUESTS');
     expect(res.errors?.[0].message).toBe('La operación supera el costo máximo permitido.');
     expect(res.data).toBeFalsy();
   });
@@ -72,7 +72,7 @@ describe('Falla 28 · límite de costo', () => {
       mozo
     );
 
-    expect(codigo(res)).toBe('GRAPHQL_VALIDATION_FAILED');
+    expect(codigo(res)).toBe('TOO_MANY_REQUESTS');
     expect(res.errors?.[0].message).toBe('La operación supera el costo máximo permitido.');
   });
 
@@ -84,7 +84,7 @@ describe('Falla 28 · límite de costo', () => {
       mozo
     );
 
-    expect(codigo(res)).toBe('GRAPHQL_VALIDATION_FAILED');
+    expect(codigo(res)).toBe('TOO_MANY_REQUESTS');
     expect(res.errors?.[0].message).toBe('La operación supera el costo máximo permitido.');
   });
 });
